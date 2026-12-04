@@ -6,6 +6,8 @@ out/
 *.lib
 !compat/lib/*.lib
 *.exe
+# a shell script named rc.exe: the rc wrapper winpthreads' build runs (gitignore takes no trailing comments)
+!cross/bin/rc.exe
 *.dll
 *.pdb
 *.res

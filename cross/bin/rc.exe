@@ -1,0 +1,4 @@
+#!/bin/sh
+# vlc-rt: "rc.exe" for build scripts in msvc mode (winpthreads' build-aux/windres-rc runs rc.exe -fo out in.rc):
+# llvm-rc reads the same options; the sdk headers come from INCLUDE (cross/env.sh).
+exec F:/cr/rt24-cr/bin/llvm-rc.exe "$@"
