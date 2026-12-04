@@ -1,0 +1,12 @@
+# official vlc 3.0.24 win32 plugins that cannot work on windows rt: left out of libvlc.dll (PLAN.md 2d)
+dshow	no DirectShow (no quartz.dll on RT 8.1)
+dtv	BDA = DirectShow
+gl	needs OpenGL (no opengl32.dll on RT 8.1)
+glwin32	needs OpenGL
+wgl	needs OpenGL
+glinterop_dxva2	needs OpenGL
+glspectrum	needs OpenGL
+projectm	needs OpenGL
+sapi	no SAPI (no sapi.dll on RT 8.1)
+crystalhd	Broadcom PCIe decoder (x86 PCs)
+qsv	Intel Quick Sync (x86)

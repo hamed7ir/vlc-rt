@@ -1,0 +1,207 @@
+From: VLC RT
+Subject: [PATCH] swscale: a neon fast path for 10-bit to 8-bit
+
+the 10-bit planar formats to their 8-bit ones, with the same dither as ffmpeg's swscale, bit-exact. neon on
+arm32, plain c elsewhere; 2.5x faster than swscale on a surface 2. --no-swscale-fast10 turns it off.
+
+files: 2
+---
+diff --git a/modules/video_chroma/swscale.c b/modules/video_chroma/swscale.c
+index f1b0448..1a8d4e0 100644
+--- a/modules/video_chroma/swscale.c
++++ b/modules/video_chroma/swscale.c
+@@ -44,6 +44,7 @@
+ #endif
+ 
+ #include "../codec/avcodec/chroma.h" // Chroma Avutil <-> VLC conversion
++#include "vlcrt_10to8.h" /* vlc-rt: planar 10-bit -> 8-bit fast path (NEON on arm) */
+ 
+ /* Gruikkkkkkkkkk!!!!! */
+ #undef AVPALETTE_SIZE
+@@ -59,7 +60,7 @@ static void CloseScaler( vlc_object_t * );
+ #define SCALEMODE_LONGTEXT N_("Scaling mode to use.")
+ 
+ static const int pi_mode_values[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+-const char *const ppsz_mode_descriptions[] =
++static const char *const ppsz_mode_descriptions[] =
+ { N_("Fast bilinear"), N_("Bilinear"), N_("Bicubic (good quality)"),
+   N_("Experimental"), N_("Nearest neighbour (bad quality)"),
+   N_("Area"), N_("Luma bicubic / chroma bilinear"), N_("Gauss"),
+@@ -74,6 +75,10 @@ vlc_module_begin ()
+     set_callbacks( OpenScaler, CloseScaler )
+     add_integer( "swscale-mode", 2, SCALEMODE_TEXT, SCALEMODE_LONGTEXT, true )
+         change_integer_list( pi_mode_values, ppsz_mode_descriptions )
++    /* vlc-rt: planar 10-bit -> 8-bit at the same size without swscale (bit-exact with it) */
++    add_bool( "swscale-fast10", true, N_("Fast 10-bit to 8-bit conversion"),
++              N_("Converts planar 10-bit video to 8-bit at the same size with a NEON loop "
++                 "instead of swscale's C code. The pictures are identical."), true )
+ vlc_module_end ()
+ 
+ /* Version checking */
+@@ -106,6 +111,7 @@ struct filter_sys_t
+     bool b_copy;
+     bool b_swap_uvi;
+     bool b_swap_uvo;
++    bool b_fast10; /* vlc-rt: Convert10to8 instead of swscale */
+ };
+ 
+ static picture_t *Filter( filter_t *, picture_t * );
+@@ -350,6 +356,26 @@ static int GetParameters( ScalerConfiguration *p_cfg,
+     return VLC_SUCCESS;
+ }
+ 
++/* vlc-rt: planar 10-bit to the same planar 8-bit layout at the same size: vlcrt_10to8.h does what swscale's
++ * unscaled planar copy does for it (same dither, same bytes), with NEON on arm */
++static bool IsFast10( const video_format_t *in, const video_format_t *out )
++{
++    if( in->i_visible_width != out->i_visible_width ||
++        in->i_visible_height != out->i_visible_height )
++        return false;
++    switch( in->i_chroma )
++    {
++        case VLC_CODEC_I420_10L:
++            return out->i_chroma == VLC_CODEC_I420 || out->i_chroma == VLC_CODEC_YV12;
++        case VLC_CODEC_I422_10L:
++            return out->i_chroma == VLC_CODEC_I422;
++        case VLC_CODEC_I444_10L:
++            return out->i_chroma == VLC_CODEC_I444;
++        default:
++            return false;
++    }
++}
++
+ static int Init( filter_t *p_filter )
+ {
+     filter_sys_t *p_sys = p_filter->p_sys;
+@@ -462,6 +488,11 @@ static int Init( filter_t *p_filter )
+     p_sys->fmt_out = *p_fmto;
+     p_sys->b_swap_uvi = cfg.b_swap_uvi;
+     p_sys->b_swap_uvo = cfg.b_swap_uvo;
++    p_sys->b_fast10 = !p_sys->ctxA && p_sys->i_extend_factor == 1 &&
++                      IsFast10( p_fmti, p_fmto ) &&
++                      var_InheritBool( p_filter, "swscale-fast10" );
++    if( p_sys->b_fast10 )
++        msg_Dbg( p_filter, "10-bit to 8-bit fast path (%s)", VLCRT_10TO8_IMPL );
+ 
+     return VLC_SUCCESS;
+ }
+@@ -635,6 +666,27 @@ static void Convert( filter_t *p_filter, struct SwsContext *ctx,
+ #endif
+ }
+ 
++/* vlc-rt: the visible area of each plane, like Convert() hands it to swscale (crop offsets, U/V swap for
++ * YV12); chroma sizes rounded up like swscale's AV_CEIL_RSHIFT */
++static void Convert10to8( filter_t *p_filter, picture_t *p_dst, picture_t *p_src )
++{
++    filter_sys_t *p_sys = p_filter->p_sys;
++    const video_format_t *fmt = &p_filter->fmt_in.video;
++    const vlc_chroma_description_t *d = p_sys->desc_in;
++    uint8_t *src[4], *dst[4];
++    int src_stride[4], dst_stride[4];
++
++    GetPixels( src, src_stride, p_sys->desc_in, fmt, p_src, 3, p_sys->b_swap_uvi );
++    GetPixels( dst, dst_stride, p_sys->desc_out, &p_filter->fmt_out.video, p_dst, 3,
++               p_sys->b_swap_uvo );
++    for( unsigned i = 0; i < 3; i++ )
++    {
++        unsigned w = (fmt->i_visible_width * d->p[i].w.num + d->p[i].w.den - 1) / d->p[i].w.den;
++        unsigned h = (fmt->i_visible_height * d->p[i].h.num + d->p[i].h.den - 1) / d->p[i].h.den;
++        vlcrt_10to8_plane( dst[i], dst_stride[i], src[i], src_stride[i], w, h );
++    }
++}
++
+ /****************************************************************************
+  * Filter: the whole thing
+  ****************************************************************************
+@@ -677,6 +729,8 @@ static picture_t *Filter( filter_t *p_filter, picture_t *p_pic )
+         picture_CopyPixels( p_dst, p_src );
+     else if( p_sys->b_copy )
+         SwapUV( p_dst, p_src );
++    else if( p_sys->b_fast10 )
++        Convert10to8( p_filter, p_dst, p_src );
+     else
+     {
+         /* Even if alpha is unused, swscale expects the pointer to be set */
+diff --git a/modules/video_chroma/vlcrt_10to8.h b/modules/video_chroma/vlcrt_10to8.h
+new file mode 100644
+index 0000000..e7763d0
+--- /dev/null
++++ b/modules/video_chroma/vlcrt_10to8.h
+@@ -0,0 +1,77 @@
++/*****************************************************************************
++ * vlcrt_10to8.h: planar 10-bit (16-bit little-endian containers) to 8-bit, one row (vlc-rt)
++ *****************************************************************************
++ * The same result as libswscale's unscaled planar copy for these formats (planarCopyWrapper, DITHER_COPY,
++ * "shiftonly" with its default dither): out = min((in + d) >> 2, 255), where d comes from swscale's 2x2
++ * pattern {1,2} on even rows and {3,0} on odd rows (the row index counts from the first converted row of the
++ * plane). VLC's swscale module never sets a colour range, so swscale uses this formula for luma too.
++ *
++ * NEON: 16 pixels per step (two loads, two adds, two saturating narrowing shifts, one store); the saturation of
++ * vqshrn gives the 256 -> 255 clamp. Plain C elsewhere (the x86 server test build).
++ * Values above 1023 are not valid 10-bit samples; there NEON saturates where swscale's C wraps.
++ *****************************************************************************/
++
++#ifndef VLCRT_10TO8_H
++#define VLCRT_10TO8_H
++
++#include <stddef.h>
++#include <stdint.h>
++#if defined(__ARM_NEON) || defined(__ARM_NEON__)
++# include <arm_neon.h>
++# define VLCRT_10TO8_IMPL "NEON"
++#else
++# define VLCRT_10TO8_IMPL "plain C"
++#endif
++
++/* swscale's dithers[1] (shift 2): row parity, column parity */
++static const uint8_t vlcrt_10to8_dither[2][2] = { { 1, 2 }, { 3, 0 } };
++
++static inline void vlcrt_10to8_row_c(uint8_t *restrict dst, const uint16_t *restrict src,
++                                     unsigned width, unsigned row)
++{
++    const uint8_t *d = vlcrt_10to8_dither[row & 1];
++    for (unsigned x = 0; x < width; x++)
++    {
++        unsigned t = ((unsigned)src[x] + d[x & 1]) >> 2;
++        dst[x] = t > 255 ? 255 : (uint8_t)t;
++    }
++}
++
++static inline void vlcrt_10to8_row(uint8_t *restrict dst, const uint16_t *restrict src,
++                                   unsigned width, unsigned row)
++{
++#if defined(__ARM_NEON) || defined(__ARM_NEON__)
++    /* little-endian lanes: 0x00020001 = {1,2,1,2...}, 0x00000003 = {3,0,3,0...} */
++    const uint16x8_t d = vreinterpretq_u16_u32(vdupq_n_u32((row & 1) ? 0x00000003u : 0x00020001u));
++    unsigned x = 0;
++    for (; x + 16 <= width; x += 16)
++    {
++        uint16x8_t a = vld1q_u16(src + x);
++        uint16x8_t b = vld1q_u16(src + x + 8);
++        uint8x8_t ra = vqshrn_n_u16(vaddq_u16(a, d), 2);
++        uint8x8_t rb = vqshrn_n_u16(vaddq_u16(b, d), 2);
++        vst1q_u8(dst + x, vcombine_u8(ra, rb));
++    }
++    if (x + 8 <= width)
++    {
++        vst1_u8(dst + x, vqshrn_n_u16(vaddq_u16(vld1q_u16(src + x), d), 2));
++        x += 8;
++    }
++    /* x is even here, so the tail keeps the column parity */
++    if (x < width)
++        vlcrt_10to8_row_c(dst + x, src + x, width - x, row);
++#else
++    vlcrt_10to8_row_c(dst, src, width, row);
++#endif
++}
++
++/* one plane: width x lines samples; strides in bytes */
++static inline void vlcrt_10to8_plane(uint8_t *dst, int dst_stride, const uint8_t *src, int src_stride,
++                                     unsigned width, unsigned lines)
++{
++    for (unsigned y = 0; y < lines; y++)
++        vlcrt_10to8_row(dst + (ptrdiff_t)y * dst_stride,
++                        (const uint16_t *)(const void *)(src + (ptrdiff_t)y * src_stride), width, y);
++}
++
++#endif /* VLCRT_10TO8_H */

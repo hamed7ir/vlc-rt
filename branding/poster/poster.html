@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>VLC media player RT 3.0.24</title>
+<!-- vlc rt poster: 7-Zip RT's (Kodi RT's, Notepad++ RT's) poster layout, 1920x800 CSS rendered at 1.5x = 2880x1200,
+     the same purple. Screenshots: branding/shot-main.py and shot-ui.py (the x86 build: the same interface as arm32,
+     its own windows only); icons: branding/out/icons-gen. Render: branding/make-poster.py -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 800px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; color: #fff;
+    background:
+      radial-gradient(ellipse 720px 420px at 12% 92%, rgba(200, 80, 255, .45), transparent 70%),
+      radial-gradient(ellipse 640px 380px at 88% 18%, rgba(150, 60, 255, .42), transparent 70%),
+      radial-gradient(ellipse 900px 520px at 55% 60%, rgba(110, 30, 190, .55), transparent 75%),
+      linear-gradient(160deg, #12051f 0%, #2a0b52 45%, #4a1388 75%, #1d0840 100%);
+  }
+  .head { display: flex; align-items: center; justify-content: center; gap: 26px; padding-top: 36px; }
+  .head img { width: 96px; height: 96px; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .45)); }
+  .head h1 { font-size: 58px; font-weight: 600; letter-spacing: .5px; }
+  .sub { text-align: center; font-size: 21px; color: #e3cfff; margin-top: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 340px); gap: 30px 24px; justify-content: center; margin-top: 30px; }
+  .frame {
+    position: relative; height: 196px; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .85);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .45); background: #1a0b33;
+  }
+  .frame img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+  .frame img.crop { position: absolute; height: auto; max-width: none; object-fit: fill; }   /* a part of the shot, larger */
+  .frame img.float { position: absolute; height: auto; box-shadow: 0 8px 22px rgba(0, 0, 0, .6); }   /* a menu over it */
+  .cap { display: flex; align-items: center; gap: 12px; margin-top: 13px; font-size: 19.5px; font-weight: 500; }
+  .cap::before { content: ""; width: 5px; height: 24px; border-radius: 3px; background: #c76bff; flex: none; }
+  .panel { height: 100%; padding: 18px 22px; background: linear-gradient(160deg, #2a1150, #170a30); }
+  .label { font-size: 13px; color: #c9a6f5; letter-spacing: .4px; text-transform: uppercase; }
+  .stats { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { padding: 10px 14px; border-radius: 10px; background: rgba(199, 107, 255, .14); border: 1px solid rgba(199, 107, 255, .45); }
+  .stat b { display: block; font-size: 25px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+  .stat span { font-size: 14px; color: #dcc6ff; }
+  .big { margin-top: 12px; font-size: 30px; font-weight: 700; white-space: nowrap; }
+  .big span { font-size: 18px; font-weight: 600; color: #e3cfff; margin-left: 10px; vertical-align: middle; }
+  .note { margin-top: 12px; font-size: 14px; color: #d2b8f7; }
+  .chips { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { padding: 6px 11px; border-radius: 16px; background: rgba(199, 107, 255, .16); border: 1px solid rgba(199, 107, 255, .5); font-size: 13.5px; }
+  .chips.small { margin-top: 10px; gap: 6px; } .chips.small span { padding: 4px 9px; font-size: 12.5px; }
+  .file { margin-top: 8px; padding: 7px 14px; border-radius: 9px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); }
+  .file b { font-size: 16px; } .file div { font-size: 13px; color: #d2b8f7; margin-top: 2px; }
+  .icons { margin-top: 12px; display: flex; justify-content: space-between; }
+  .icons + .icons { margin-top: 8px; }
+  .icons img { width: 32px; height: 32px; image-rendering: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)); }
+  .foot { text-align: center; margin-top: 30px; font-size: 19px; color: #e3cfff; }
+  .foot b { color: #fff; font-weight: 600; } .dot { color: #c76bff; margin: 0 12px; }
+</style></head>
+<body>
+  <div class="head"><img src="icon.png" alt=""><h1>VLC media player RT 3.0.24</h1></div>
+  <div class="sub">VLC media player 3.0.24 for Surface RT and Surface 2 on Windows RT 8.1 and Windows 10 ARM32, every plugin included</div>
+  <div class="grid">
+    <!-- the shots are cropped below their title bars -->
+    <div><div class="frame"><img class="crop" src="main-purple.png" style="width: 344px; left: -2px; top: -14px" alt=""></div><div class="cap">VLC 3.0.24, in RT purple</div></div>
+    <div><div class="frame"><div class="panel">
+      <div class="label">Windows RT 8.1 &middot; Windows 10 ARM32</div>
+      <div class="stats">
+        <div class="stat"><b>Thumb-2</b><span>native ARM32</span></div>
+        <div class="stat"><b>PGO+LTO</b><span>llvm-rt 2.4</span></div>
+      </div>
+      <div class="note">VLC, FFmpeg and Qt profiled together on a real Surface 2, one ThinLTO link.</div>
+    </div></div><div class="cap">Built for ARM32, PGO + ThinLTO</div></div>
+    <div><div class="frame">
+      <img class="crop" src="main-purple.png" style="width: 344px; left: -2px; top: -14px; filter: brightness(.55)" alt="">
+      <img class="float" src="ui-0-menu-Playback.png" style="width: 132px; left: 104px; top: 6px" alt="">
+    </div><div class="cap">Dark menus, sized for touch</div></div>
+    <div><div class="frame"><div class="panel">
+      <div class="label">Eight colours</div>
+      <div class="icons"><img src="colour-0-app.png"><img src="colour-1-app.png"><img src="colour-2-app.png"><img src="colour-3-app.png"><img src="colour-4-app.png"><img src="colour-5-app.png"><img src="colour-6-app.png"><img src="colour-7-app.png"></div>
+      <div class="icons"><img src="colour-0-file.png"><img src="colour-1-file.png"><img src="colour-2-file.png"><img src="colour-3-file.png"><img src="colour-4-file.png"><img src="colour-5-file.png"><img src="colour-6-file.png"><img src="colour-7-file.png"></div>
+      <div class="note">The interface, the cone and the file icons in Explorer follow it. VLC classic keeps VLC's own look.</div>
+    </div></div><div class="cap">Kodi RT purple, or any colour</div></div>
+    <div><div class="frame"><img class="crop" src="main-teal.png" style="width: 344px; left: -2px; top: -14px" alt=""></div><div class="cap">Each colour turns the whole UI</div></div>
+    <div><div class="frame"><div class="panel">
+      <div class="label">Every official plugin &middot; one libvlc.dll</div>
+      <div class="big">345 plugins</div>
+      <div class="chips small"><span>FFmpeg 9</span><span>x264</span><span>x265</span><span>libass</span><span>gnutls</span><span>Lua</span><span>Qt 6</span><span>+ 338</span></div>
+      <div class="note" style="margin-top: 10px">All in one file, built from source.</div>
+    </div></div><div class="cap">Everything official VLC has</div></div>
+    <div><div class="frame"><img class="crop" src="ui-0-prefs.png" style="width: 416px; left: -4px; top: -112px" alt=""></div><div class="cap">Pick the look in Preferences</div></div>
+    <div><div class="frame"><div class="panel">
+      <div class="label">HEVC 10-bit &middot; NEON</div>
+      <div class="stats">
+        <div class="stat"><b>2.5&times;</b><span>10&rarr;8-bit convert</span></div>
+        <div class="stat"><b>NEON</b><span>SAO, deblock, MC</span></div>
+      </div>
+      <div class="note">1080p main10 plays on a Surface 2.</div>
+    </div></div><div class="cap">10-bit HEVC on Tegra 4</div></div>
+    <div><div class="frame"><img src="setup.png" alt=""></div><div class="cap">Per-user Setup, no admin</div></div>
+    <div><div class="frame"><div class="panel">
+      <div class="label">A port of VLC by VideoLAN</div>
+      <div class="big" style="margin-top: 10px">v3.0.24 <span>+ RT</span></div>
+      <div class="file"><b>arm32</b><div>Surface RT &middot; Surface 2</div></div>
+      <div class="note" style="margin-top: 8px">GPL-2.0-or-later, like VLC.</div>
+    </div></div><div class="cap">A real port of VLC media player</div></div>
+  </div>
+  <div class="foot">Free and open source<span class="dot">&#9679;</span><b>github.com/hamed7ir/vlc-rt</b></div>
+</body></html>

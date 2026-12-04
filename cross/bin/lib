@@ -1,0 +1,4 @@
+#!/bin/sh
+# vlc-rt: "lib" for old libtool scripts (theora, kate: libtool 1.5/2.2 shipped, not regenerated). with a linker
+# that is not GNU ld they take the MSVC branch and archive with "lib -OUT:x.lib objs"; llvm-lib reads that syntax.
+exec F:/cr/rt24-cr/bin/llvm-lib.exe "$@"

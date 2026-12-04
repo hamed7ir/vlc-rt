@@ -1,0 +1,499 @@
+plugin	class	needs	makefile	conditions
+a52	contrib	a52	modules/codec/Makefile.am	-
+aa	other-os	other-os	modules/video_output/Makefile.am	-
+access_alsa	other-os	HAVE_ALSA	modules/access/Makefile.am	HAVE_ALSA
+access_concat	core		modules/access/Makefile.am	-
+access_imem	core		modules/access/Makefile.am	-
+access_jack	other-os	HAVE_JACK	modules/access/Makefile.am	HAVE_JACK
+access_mms	core		modules/access/Makefile.am	-
+access_mtp	other-os	other-os	modules/access/Makefile.am	-
+access_oss	other-os	HAVE_OSS	modules/access/Makefile.am	HAVE_OSS
+access_output_dummy	core		modules/access_output/Makefile.am	-
+access_output_file	core		modules/access_output/Makefile.am	-
+access_output_http	core		modules/access_output/Makefile.am	-
+access_output_livehttp	contrib	gcrypt	modules/access_output/Makefile.am	HAVE_GCRYPT
+access_output_rist	contrib	librist	modules/access_output/Makefile.am	-
+access_output_shout	contrib	shout	modules/access_output/Makefile.am	-
+access_output_srt	contrib	srt	modules/access_output/Makefile.am	-
+access_output_udp	core		modules/access_output/Makefile.am	-
+access_realrtsp	core	off in 3.0.24	modules/access/Makefile.am	-
+access_srt	contrib	srt	modules/access/Makefile.am	-
+access_wasapi	core		modules/access/Makefile.am	HAVE_WASAPI&!HAVE_WINSTORE
+accesstweaks	core		modules/stream_filter/Makefile.am	-
+adaptive	core		modules/demux/Makefile.am	-
+addonsfsstorage	core		modules/misc/Makefile.am	ENABLE_ADDONMANAGERMODULES
+addonsvorepository	core		modules/misc/Makefile.am	ENABLE_ADDONMANAGERMODULES
+adf	core		modules/stream_filter/Makefile.am	-
+adjust	core		modules/video_filter/Makefile.am	-
+adpcm	core		modules/codec/Makefile.am	-
+adummy	core		modules/audio_output/Makefile.am	-
+aes3	core		modules/codec/Makefile.am	-
+afile	core		modules/audio_output/Makefile.am	-
+aiff	core		modules/demux/Makefile.am	-
+alphamask	core		modules/video_filter/Makefile.am	-
+alsa	other-os	HAVE_ALSA	modules/audio_output/Makefile.am	HAVE_ALSA
+amem	core		modules/audio_output/Makefile.am	-
+anaglyph	core		modules/video_filter/Makefile.am	-
+android_audiotrack	other-os	HAVE_ANDROID	modules/audio_output/Makefile.am	HAVE_ANDROID
+android_display	other-os	HAVE_ANDROID	modules/video_output/Makefile.am	HAVE_ANDROID
+android_logger	other-os	HAVE_ANDROID	modules/logger/Makefile.am	HAVE_ANDROID
+android_window	other-os	HAVE_ANDROID	modules/video_output/Makefile.am	HAVE_ANDROID
+antiflicker	core		modules/video_filter/Makefile.am	-
+aom	contrib	aom	modules/codec/Makefile.am	-
+araw	core		modules/codec/Makefile.am	-
+archive	contrib	libarchive	modules/stream_extractor/Makefile.am	-
+aribcam	contrib	aribb25	modules/stream_filter/Makefile.am	-
+aribsub	contrib	aribb24	modules/codec/Makefile.am	-
+asf	core		modules/demux/Makefile.am	-
+attachment	core		modules/access/Makefile.am	-
+au	core		modules/demux/Makefile.am	-
+audio_format	core		modules/audio_filter/Makefile.am	-
+audiobargraph_a	core		modules/audio_filter/Makefile.am	-
+audiobargraph_v	core		modules/spu/Makefile.am	-
+audioscrobbler	core		modules/misc/Makefile.am	-
+audiotoolboxmidi	other-os	macOS	modules/codec/Makefile.am	-
+audiounit_ios	other-os	HAVE_IOS	modules/audio_output/Makefile.am	HAVE_IOS
+auhal	other-os	HAVE_OSX	modules/audio_output/Makefile.am	HAVE_OSX
+avahi	other-os	other-os	modules/services_discovery/Makefile.am	-
+avaudiocapture	other-os	HAVE_AVFOUNDATION	modules/access/Makefile.am	HAVE_AVFOUNDATION
+avcapture	other-os	HAVE_AVFOUNDATION	modules/access/Makefile.am	HAVE_AVFOUNDATION
+avcodec	contrib	ffmpeg	modules/codec/Makefile.am	HAVE_AVCODEC
+avformat	other-os	!MERGE_FFMPEG	modules/demux/Makefile.am	HAVE_AVFORMAT&!MERGE_FFMPEG
+avi	core		modules/demux/Makefile.am	-
+avio	other-os	!MERGE_FFMPEG	modules/access/Makefile.am	HAVE_AVFORMAT&!MERGE_FFMPEG
+ball	core		modules/video_filter/Makefile.am	-
+bandlimited_resampler	core	core	modules/audio_filter/Makefile.am	-
+blend	core		modules/video_filter/Makefile.am	-
+blendbench	core		modules/video_filter/Makefile.am	-
+bluescreen	core		modules/video_filter/Makefile.am	-
+bonjour	other-os	HAVE_DARWIN	modules/services_discovery/Makefile.am	HAVE_DARWIN
+bpg	contrib	bpg(off)	modules/codec/Makefile.am	-
+caca	contrib	caca	modules/video_output/Makefile.am	-
+cache_block	core		modules/stream_filter/Makefile.am	-
+cache_read	core		modules/stream_filter/Makefile.am	-
+caf	core		modules/demux/Makefile.am	-
+canvas	core		modules/video_filter/Makefile.am	-
+caopengllayer	other-os	HAVE_OSX	modules/video_output/Makefile.am	HAVE_OSX
+cc	core		modules/codec/Makefile.am	-
+cdda	contrib	cddb(opt)	modules/access/Makefile.am	-
+cdg	core		modules/codec/Makefile.am	-
+chain	core		modules/video_chroma/Makefile.am	-
+chorus_flanger	core		modules/audio_filter/Makefile.am	-
+chroma_omx	other-os	other-os	modules/video_chroma/Makefile.am	-
+chroma_yuv_neon	core		modules/arm_neon/Makefile.am	HAVE_NEON
+ci_filters	other-os	HAVE_OSX	modules/video_filter/Makefile.am	HAVE_OSX
+clone	core		modules/video_splitter/Makefile.am	-
+colorthres	core		modules/video_filter/Makefile.am	-
+compressor	core		modules/audio_filter/Makefile.am	-
+console_logger	core		modules/logger/Makefile.am	-
+croppadd	core		modules/video_filter/Makefile.am	-
+crystalhd	no-rt	Broadcom PCIe decoder (x86 PCs)	modules/codec/Makefile.am	-
+cvdsub	core		modules/codec/Makefile.am	-
+cvpx	other-os	other-os	modules/video_chroma/Makefile.am	-
+d3d11va	contrib	ffmpeg	modules/codec/Makefile.am	HAVE_AVCODEC_D3D11VA
+daala	contrib	daala(off)	modules/codec/Makefile.am	-
+dav1d	contrib	dav1d	modules/codec/Makefile.am	-
+dbus	other-os	HAVE_DBUS	modules/control/Makefile.am	HAVE_DBUS
+dbus_screensaver	other-os	HAVE_DBUS	modules/misc/Makefile.am	HAVE_DBUS
+dc1394	other-os	other-os	modules/access/Makefile.am	-
+dca	contrib	dca	modules/codec/Makefile.am	-
+dcp	contrib	asdcplib+gcrypt	modules/access/Makefile.am	HAVE_ASDCP&HAVE_GCRYPT
+ddummy	core		modules/codec/Makefile.am	-
+decklink	other-os	HAVE_DECKLINK	modules/access/Makefile.am	HAVE_DECKLINK
+decklinkoutput	other-os	HAVE_DECKLINK	modules/video_output/Makefile.am	HAVE_DECKLINK
+decomp	other-os	!HAVE_WIN32	modules/stream_filter/Makefile.am	!HAVE_WIN32&!HAVE_TVOS
+deinterlace	core		modules/video_filter/Makefile.am	-
+demux_cdg	core		modules/demux/Makefile.am	-
+demux_chromecast	contrib	protobuf+tls	modules/stream_out/Makefile.am	ENABLE_SOUT&BUILD_CHROMECAST
+demux_stl	core		modules/demux/Makefile.am	-
+demuxdump	core		modules/demux/Makefile.am	-
+diracsys	core		modules/demux/Makefile.am	-
+direct3d11	core	core	modules/video_output/Makefile.am	-
+direct3d11_filters	core	core	modules/hw/d3d11/Makefile.am	-
+direct3d9	core	core	modules/video_output/Makefile.am	HAVE_WIN32_DESKTOP
+direct3d9_filters	core	core	modules/hw/d3d9/Makefile.am	HAVE_WIN32_DESKTOP
+directdraw	core	core	modules/video_output/Makefile.am	HAVE_WIN32_DESKTOP
+directory_demux	core		modules/demux/Makefile.am	-
+directsound	core		modules/audio_output/Makefile.am	HAVE_WIN32_DESKTOP
+dmo	core		modules/codec/Makefile.am	HAVE_WIN32
+dmxmus	core		modules/demux/Makefile.am	-
+dolby_surround_decoder	core		modules/audio_filter/Makefile.am	-
+drawable	core		modules/video_output/Makefile.am	HAVE_WIN32
+dshow	no-rt	no DirectShow on RT (no quartz.dll)	modules/access/Makefile.am	HAVE_WIN32_DESKTOP
+dsm	contrib	libdsm	modules/access/Makefile.am	-
+dtv	no-rt	BDA = DirectShow, not on RT	modules/access/Makefile.am	HAVE_LINUX_DVB
+dummy	core		modules/control/Makefile.am	-
+dv1394	other-os	other-os	modules/access/Makefile.am	-
+dvb	other-os	HAVE_LINUX_DVB	modules/access/Makefile.am	HAVE_LINUX_DVB&HAVE_DVBPSI
+dvbsub	core		modules/codec/Makefile.am	-
+dvdnav	contrib	dvdnav	modules/access/Makefile.am	-
+dvdread	contrib	dvdread	modules/access/Makefile.am	-
+dxva2	contrib	ffmpeg	modules/codec/Makefile.am	HAVE_AVCODEC_DXVA2
+dynamicoverlay	other-os	!HAVE_WIN32	modules/spu/Makefile.am	!HAVE_WIN32
+edgedetection	core		modules/video_filter/Makefile.am	-
+edummy	core		modules/codec/Makefile.am	ENABLE_SOUT
+egl_android	other-os	HAVE_ANDROID & HAVE_EGL	modules/video_output/Makefile.am	HAVE_ANDROID&HAVE_EGL
+egl_win32	other-os	HAVE_EGL	modules/video_output/Makefile.am	HAVE_WIN32&HAVE_EGL
+egl_wl	other-os	HAVE_WAYLAND & HAVE_WAYLAND_EGL & HAVE_EGL	modules/video_output/Makefile.am	HAVE_WAYLAND&HAVE_WAYLAND_EGL&HAVE_EGL
+egl_x11	other-os	HAVE_XCB & HAVE_EGL	modules/video_output/Makefile.am	HAVE_XCB&HAVE_EGL
+equalizer	core		modules/audio_filter/Makefile.am	-
+erase	core		modules/video_filter/Makefile.am	-
+es	core		modules/demux/Makefile.am	-
+evas	other-os	HAVE_EVAS	modules/video_output/Makefile.am	HAVE_EVAS
+export	core		modules/misc/Makefile.am	-
+extract	core		modules/video_filter/Makefile.am	-
+faad	contrib	faad2	modules/codec/Makefile.am	-
+fb	other-os	other-os	modules/video_output/Makefile.am	-
+fdkaac	contrib	fdk-aac(off)	modules/codec/Makefile.am	-
+file_keystore	core		modules/keystore/Makefile.am	-
+file_logger	core		modules/logger/Makefile.am	-
+filesystem	core		modules/access/Makefile.am	-
+fingerprinter	core		modules/misc/Makefile.am	-
+flac	contrib	flac	modules/codec/Makefile.am	-
+flacsys	core		modules/demux/Makefile.am	-
+flaschen	core		modules/video_output/Makefile.am	-
+float_mixer	core		modules/audio_mixer/Makefile.am	-
+fluidsynth	contrib	fluidlite	modules/codec/Makefile.am	-
+folder	core		modules/meta_engine/Makefile.am	-
+fps	core		modules/video_filter/Makefile.am	-
+freetype	contrib	freetype2	modules/text_renderer/Makefile.am	HAVE_FREETYPE
+freeze	core		modules/video_filter/Makefile.am	-
+ftp	core		modules/access/Makefile.am	-
+g711	core		modules/codec/Makefile.am	-
+gain	core		modules/audio_filter/Makefile.am	-
+gaussianblur	core		modules/video_filter/Makefile.am	-
+gestures	core		modules/control/Makefile.am	-
+gl	no-rt	needs OpenGL	modules/video_output/Makefile.am	HAVE_GL
+glconv_android	other-os	HAVE_ANDROID & HAVE_EGL	modules/video_output/Makefile.am	HAVE_ANDROID&HAVE_EGL
+glconv_cvpx	other-os	HAVE_OSX	modules/video_output/Makefile.am	HAVE_OSX
+glconv_vaapi_drm	no-rt	Linux	modules/video_output/Makefile.am	HAVE_GL&HAVE_EGL&HAVE_VAAPI&HAVE_VAAPI_DRM
+glconv_vaapi_wl	other-os	HAVE_EGL & HAVE_VAAPI & HAVE_WAYLAND_EGL & HAVE_VAAPI_WL	modules/video_output/Makefile.am	HAVE_GL&HAVE_EGL&HAVE_VAAPI&HAVE_WAYLAND_EGL&HAVE_VAAPI_WL
+glconv_vaapi_x11	other-os	HAVE_EGL & HAVE_VAAPI & HAVE_XCB & HAVE_VAAPI_X11	modules/video_output/Makefile.am	HAVE_GL&HAVE_EGL&HAVE_VAAPI&HAVE_XCB&HAVE_VAAPI_X11
+glconv_vdpau	other-os	HAVE_VDPAU	modules/video_output/Makefile.am	HAVE_GL&HAVE_VDPAU
+gles2	other-os	other-os	modules/video_output/Makefile.am	-
+glinterop_dxva2	no-rt	needs OpenGL	modules/video_output/Makefile.am	HAVE_WIN32_DESKTOP&HAVE_GL
+glspectrum	no-rt	needs OpenGL	modules/visualization/Makefile.am	HAVE_GL
+glwin32	no-rt	no OpenGL on RT (no opengl32.dll)	modules/video_output/Makefile.am	HAVE_WIN32_DESKTOP
+glx	other-os	HAVE_XCB	modules/video_output/Makefile.am	HAVE_XCB&HAVE_GL
+gme	contrib	gme	modules/demux/Makefile.am	-
+gnutls	contrib	gnutls	modules/misc/Makefile.am	-
+goom	contrib	goom	modules/visualization/Makefile.am	-
+gradfun	core		modules/video_filter/Makefile.am	-
+gradient	core		modules/video_filter/Makefile.am	-
+grain	core		modules/video_filter/Makefile.am	-
+grey_yuv	core		modules/video_chroma/Makefile.am	-
+gstdecode	other-os	HAVE_GST_DECODE	modules/codec/Makefile.am	HAVE_GST_DECODE
+h26x	core		modules/demux/Makefile.am	-
+hds	core		modules/stream_filter/Makefile.am	-
+headphone_channel_mixer	core		modules/audio_filter/Makefile.am	-
+hotkeys	core		modules/control/Makefile.am	-
+hqdn3d	core		modules/video_filter/Makefile.am	-
+http	core		modules/access/Makefile.am	-
+https	core		modules/access/http/Makefile.am	-
+i420_10_p010	core		modules/video_chroma/Makefile.am	-
+i420_nv12	core		modules/video_chroma/Makefile.am	-
+i420_rgb	core		modules/video_chroma/Makefile.am	-
+i420_rgb_mmx	other-os	HAVE_MMX	modules/video_chroma/Makefile.am	HAVE_MMX
+i420_rgb_sse2	other-os	HAVE_SSE2	modules/video_chroma/Makefile.am	HAVE_SSE2
+i420_yuy2	core		modules/video_chroma/Makefile.am	-
+i420_yuy2_altivec	other-os	HAVE_ALTIVEC	modules/video_chroma/Makefile.am	HAVE_ALTIVEC
+i420_yuy2_mmx	other-os	HAVE_MMX	modules/video_chroma/Makefile.am	HAVE_MMX
+i420_yuy2_sse2	other-os	HAVE_SSE2	modules/video_chroma/Makefile.am	HAVE_SSE2
+i422_i420	core		modules/video_chroma/Makefile.am	-
+i422_yuy2	core		modules/video_chroma/Makefile.am	-
+i422_yuy2_mmx	other-os	HAVE_MMX	modules/video_chroma/Makefile.am	HAVE_MMX
+i422_yuy2_sse2	other-os	HAVE_SSE2	modules/video_chroma/Makefile.am	HAVE_SSE2
+idummy	core		modules/access/Makefile.am	-
+image	core		modules/demux/Makefile.am	-
+imem	core		modules/access/Makefile.am	-
+inflate	contrib	zlib	modules/stream_filter/Makefile.am	HAVE_ZLIB
+integer_mixer	core		modules/audio_mixer/Makefile.am	-
+invert	core		modules/video_filter/Makefile.am	-
+iomx	other-os	HAVE_ANDROID	modules/codec/Makefile.am	HAVE_ANDROID
+jack	other-os	HAVE_JACK	modules/audio_output/Makefile.am	HAVE_JACK
+jpeg	contrib	jpeg	modules/codec/Makefile.am	-
+kai	other-os	HAVE_KAI	modules/audio_output/Makefile.am	HAVE_KAI
+karaoke	core		modules/audio_filter/Makefile.am	-
+kate	contrib	kate	modules/codec/Makefile.am	-
+keychain	other-os	HAVE_OSX	modules/keystore/Makefile.am	HAVE_OSX
+kva	other-os	HAVE_KVA	modules/video_output/Makefile.am	HAVE_KVA
+kwallet	other-os	other-os	modules/keystore/Makefile.am	-
+libass	contrib	ass	modules/codec/Makefile.am	-
+libbluray	contrib	bluray	modules/access/Makefile.am	-
+libmpeg2	contrib	libmpeg2	modules/codec/Makefile.am	-
+linsys_hdsdi	other-os	other-os	modules/access/Makefile.am	-
+linsys_sdi	other-os	other-os	modules/access/Makefile.am	-
+lirc	other-os	HAVE_LIRC	modules/control/Makefile.am	HAVE_LIRC
+live555	contrib	live555	modules/access/Makefile.am	-
+logger	core		modules/misc/Makefile.am	-
+logo	core		modules/spu/Makefile.am	-
+lpcm	core		modules/codec/Makefile.am	-
+lua	other-os	BUILD_LUA	modules/lua/Makefile.am	BUILD_LUA
+macosx	other-os	ENABLE_MACOSX_UI	modules/gui/macosx/Makefile.am	ENABLE_MACOSX_UI
+mad	contrib	mad	modules/codec/Makefile.am	HAVE_MAD
+magnify	core		modules/video_filter/Makefile.am	-
+marq	core		modules/spu/Makefile.am	-
+mediacodec	other-os	HAVE_ANDROID	modules/codec/Makefile.am	HAVE_ANDROID
+mediadirs	core		modules/services_discovery/Makefile.am	-
+memory_keystore	core		modules/keystore/Makefile.am	-
+mft	core		modules/codec/Makefile.am	HAVE_WIN32
+microdns	contrib	microdns	modules/services_discovery/Makefile.am	-
+minimal_macosx	other-os	other-os	modules/gui/Makefile.am	-
+mirror	core		modules/video_filter/Makefile.am	-
+mjpeg	core		modules/demux/Makefile.am	-
+mkv	contrib	matroska+ebml	modules/demux/Makefile.am	-
+mmal_codec	other-os	Raspberry Pi	modules/hw/mmal/Makefile.am	-
+mmal_deinterlace	other-os	Raspberry Pi	modules/hw/mmal/Makefile.am	-
+mmal_vout	other-os	Raspberry Pi	modules/hw/mmal/Makefile.am	-
+mmdevice	core		modules/audio_output/Makefile.am	HAVE_WASAPI&!HAVE_WINSTORE
+mod	contrib	modplug	modules/demux/Makefile.am	-
+mono	core		modules/audio_filter/Makefile.am	-
+mosaic	core		modules/spu/Makefile.am	-
+motion	other-os	!HAVE_WIN32	modules/control/Makefile.am	!HAVE_WIN32
+motionblur	core		modules/video_filter/Makefile.am	-
+motiondetect	core		modules/video_filter/Makefile.am	-
+mp4	core		modules/demux/Makefile.am	-
+mpc	contrib	mpcdec	modules/demux/Makefile.am	-
+mpg123	contrib	mpg123	modules/codec/Makefile.am	-
+mpgv	core		modules/demux/Makefile.am	-
+mtp	other-os	other-os	modules/services_discovery/Makefile.am	-
+mux_asf	core		modules/mux/Makefile.am	-
+mux_avi	core		modules/mux/Makefile.am	-
+mux_dummy	core		modules/mux/Makefile.am	-
+mux_mp4	core		modules/mux/Makefile.am	-
+mux_mpjpeg	core		modules/mux/Makefile.am	-
+mux_ogg	contrib	ogg	modules/mux/Makefile.am	-
+mux_ps	core		modules/mux/Makefile.am	-
+mux_ts	contrib	dvbpsi	modules/mux/Makefile.am	HAVE_DVBPSI
+mux_wav	core		modules/mux/Makefile.am	-
+ncurses	contrib	ncurses	modules/gui/Makefile.am	HAVE_NCURSES
+netsync	core		modules/control/Makefile.am	-
+nfs	contrib	nfs	modules/access/Makefile.am	-
+normvol	core		modules/audio_filter/Makefile.am	-
+noseek	core		modules/demux/Makefile.am	-
+notify	other-os	other-os	modules/notify/Makefile.am	-
+nsc	core		modules/demux/Makefile.am	-
+nsspeechsynthesizer	other-os	HAVE_OSX	modules/text_renderer/Makefile.am	HAVE_OSX
+nsv	core		modules/demux/Makefile.am	-
+ntservice	core		modules/control/Makefile.am	HAVE_WIN32_DESKTOP
+nuv	core		modules/demux/Makefile.am	-
+ogg	contrib	ogg	modules/demux/Makefile.am	-
+oggspots	contrib	ogg	modules/codec/Makefile.am	-
+oldmovie	core		modules/video_filter/Makefile.am	-
+oldrc	core		modules/control/Makefile.am	-
+omxil	other-os	OpenMAX IL	modules/codec/Makefile.am	-
+omxil_vout	other-os	OpenMAX IL	modules/codec/Makefile.am	-
+openapv	contrib	openapv(off)	modules/codec/Makefile.am	-
+opencv_example	other-os	other-os	modules/video_filter/Makefile.am	-
+opencv_wrapper	other-os	other-os	modules/video_filter/Makefile.am	-
+opensles_android	other-os	HAVE_ANDROID	modules/audio_output/Makefile.am	HAVE_ANDROID
+opus	contrib	opus	modules/codec/Makefile.am	-
+os2drive	other-os	HAVE_OS2	modules/services_discovery/Makefile.am	HAVE_OS2
+oss	other-os	HAVE_OSS	modules/audio_output/Makefile.am	HAVE_OSS
+osx_notifications	other-os	other-os	modules/notify/Makefile.am	-
+packetizer_a52	core		modules/packetizer/Makefile.am	-
+packetizer_av1	core		modules/packetizer/Makefile.am	-
+packetizer_avparser	other-os	!MERGE_FFMPEG	modules/packetizer/Makefile.am	HAVE_AVCODEC&!MERGE_FFMPEG
+packetizer_copy	core		modules/packetizer/Makefile.am	-
+packetizer_dirac	core		modules/packetizer/Makefile.am	-
+packetizer_dts	core		modules/packetizer/Makefile.am	-
+packetizer_flac	core		modules/packetizer/Makefile.am	-
+packetizer_h264	core		modules/packetizer/Makefile.am	-
+packetizer_hevc	core		modules/packetizer/Makefile.am	-
+packetizer_mlp	core		modules/packetizer/Makefile.am	-
+packetizer_mpeg4audio	core		modules/packetizer/Makefile.am	-
+packetizer_mpeg4video	core		modules/packetizer/Makefile.am	-
+packetizer_mpegaudio	core		modules/packetizer/Makefile.am	-
+packetizer_mpegvideo	core		modules/packetizer/Makefile.am	-
+packetizer_vc1	core		modules/packetizer/Makefile.am	-
+panoramix	core		modules/video_splitter/Makefile.am	HAVE_WIN32_DESKTOP
+param_eq	core		modules/audio_filter/Makefile.am	-
+playlist	core		modules/demux/Makefile.am	-
+png	contrib	png	modules/codec/Makefile.am	-
+podcast	core		modules/services_discovery/Makefile.am	-
+posterize	core		modules/video_filter/Makefile.am	-
+postproc	contrib	postproc	modules/video_filter/Makefile.am	-
+prefetch	core		modules/stream_filter/Makefile.am	!HAVE_WINSTORE
+projectm	no-rt	needs OpenGL	modules/visualization/Makefile.am	-
+ps	core		modules/demux/Makefile.am	-
+psychedelic	core		modules/video_filter/Makefile.am	-
+pulse	other-os	HAVE_PULSE	modules/audio_output/Makefile.am	HAVE_PULSE
+pulselist	other-os	HAVE_PULSE	modules/services_discovery/Makefile.am	HAVE_PULSE
+pulsesrc	other-os	HAVE_PULSE	modules/access/Makefile.am	HAVE_PULSE
+puzzle	core		modules/video_filter/Makefile.am	-
+pva	core		modules/demux/Makefile.am	-
+qsv	no-rt	Intel Quick Sync (x86)	modules/codec/Makefile.am	-
+qt	contrib	qt (Qt RT sdk)	modules/gui/qt/Makefile.am	ENABLE_QT
+rawaud	core		modules/demux/Makefile.am	-
+rawdv	core		modules/demux/Makefile.am	-
+rawvid	core		modules/demux/Makefile.am	-
+rawvideo	core		modules/codec/Makefile.am	-
+rdp	contrib	freerdp(off)	modules/access/Makefile.am	-
+real	core		modules/demux/Makefile.am	-
+record	core		modules/stream_filter/Makefile.am	-
+remap	core		modules/audio_filter/Makefile.am	-
+remoteosd	contrib	gcrypt	modules/spu/Makefile.am	HAVE_GCRYPT
+ripple	core		modules/video_filter/Makefile.am	-
+rist	contrib	librist	modules/access/Makefile.am	-
+rotate	core		modules/video_filter/Makefile.am	-
+rss	core		modules/spu/Makefile.am	-
+rtp	core		modules/access/rtp/Makefile.am	-
+rtpvideo	core		modules/codec/Makefile.am	ENABLE_SOUT
+rv32	core		modules/video_chroma/Makefile.am	-
+samplerate	contrib	samplerate	modules/audio_filter/Makefile.am	-
+sap	core		modules/services_discovery/Makefile.am	-
+sapi	no-rt	no SAPI on RT (no sapi.dll)	modules/text_renderer/Makefile.am	HAVE_SAPI
+satip	core		modules/access/Makefile.am	-
+scale	core		modules/video_filter/Makefile.am	-
+scaletempo	core		modules/audio_filter/Makefile.am	-
+scaletempo_pitch	core		modules/audio_filter/Makefile.am	-
+scene	core		modules/video_filter/Makefile.am	-
+screen	core		modules/access/Makefile.am	HAVE_WIN32_DESKTOP
+scte18	core		modules/codec/Makefile.am	-
+scte27	core		modules/codec/Makefile.am	-
+sd_journal	other-os	HAVE_SYSTEMD	modules/logger/Makefile.am	HAVE_SYSTEMD
+sdl_image	contrib	SDL_image	modules/codec/Makefile.am	-
+sdp	core		modules/access/Makefile.am	-
+secret	other-os	other-os	modules/keystore/Makefile.am	-
+securetransport	other-os	HAVE_DARWIN	modules/misc/Makefile.am	HAVE_DARWIN
+sepia	core		modules/video_filter/Makefile.am	-
+sftp	contrib	ssh2	modules/access/Makefile.am	-
+sharpen	core		modules/video_filter/Makefile.am	-
+shine	contrib	shine(off)	modules/codec/Makefile.am	-
+shm	core		modules/access/Makefile.am	-
+sid	contrib	sidplay2	modules/demux/Makefile.am	-
+simple_channel_mixer	core		modules/audio_filter/Makefile.am	-
+skins2	other-os	BUILD_SKINS	modules/gui/skins2/Makefile.am	BUILD_SKINS
+skiptags	core		modules/stream_filter/Makefile.am	-
+smb	core	core	modules/access/Makefile.am	-
+smb2	contrib	smb2(off)	modules/access/Makefile.am	-
+smf	core		modules/demux/Makefile.am	-
+sndio	other-os	HAVE_SNDIO	modules/audio_output/Makefile.am	HAVE_SNDIO
+soxr	contrib	soxr	modules/audio_filter/Makefile.am	-
+spatialaudio	contrib	spatialaudio	modules/audio_filter/Makefile.am	-
+spatializer	core		modules/audio_filter/Makefile.am	-
+spdif	core		modules/codec/Makefile.am	-
+speex	contrib	speex	modules/codec/Makefile.am	-
+speex_resampler	contrib	speexdsp	modules/audio_filter/Makefile.am	HAVE_SPEEXDSP
+spudec	core		modules/codec/Makefile.am	-
+stats	core		modules/misc/Makefile.am	-
+stereo_widen	core		modules/audio_filter/Makefile.am	-
+stl	core		modules/codec/Makefile.am	-
+stream_out_autodel	core		modules/stream_out/Makefile.am	-
+stream_out_bridge	core		modules/stream_out/Makefile.am	-
+stream_out_chromaprint	contrib	chromaprint	modules/stream_out/Makefile.am	-
+stream_out_chromecast	contrib	protobuf+tls	modules/stream_out/Makefile.am	ENABLE_SOUT&BUILD_CHROMECAST
+stream_out_cycle	core		modules/stream_out/Makefile.am	-
+stream_out_delay	core		modules/stream_out/Makefile.am	-
+stream_out_description	core		modules/stream_out/Makefile.am	-
+stream_out_display	core		modules/stream_out/Makefile.am	-
+stream_out_dummy	core		modules/stream_out/Makefile.am	-
+stream_out_duplicate	core		modules/stream_out/Makefile.am	-
+stream_out_es	core		modules/stream_out/Makefile.am	-
+stream_out_gather	core		modules/stream_out/Makefile.am	-
+stream_out_mosaic_bridge	core		modules/stream_out/Makefile.am	-
+stream_out_record	core		modules/stream_out/Makefile.am	-
+stream_out_rtp	core		modules/stream_out/Makefile.am	-
+stream_out_setid	core		modules/stream_out/Makefile.am	-
+stream_out_smem	core		modules/stream_out/Makefile.am	-
+stream_out_standard	core		modules/stream_out/Makefile.am	-
+stream_out_stats	core		modules/stream_out/Makefile.am	-
+stream_out_transcode	core		modules/stream_out/Makefile.am	-
+subsdec	core		modules/codec/Makefile.am	-
+subsdelay	core		modules/spu/Makefile.am	-
+substx3g	core		modules/codec/Makefile.am	-
+subsusf	core		modules/codec/Makefile.am	-
+subtitle	core		modules/demux/Makefile.am	-
+svcdsub	core		modules/codec/Makefile.am	-
+svg	other-os	other-os	modules/text_renderer/Makefile.am	-
+svgdec	other-os	librsvg	modules/codec/Makefile.am	-
+swscale	contrib	ffmpeg	modules/video_chroma/Makefile.am	-
+syslog	other-os	HAVE_SYSLOG	modules/logger/Makefile.am	HAVE_SYSLOG
+t140	core		modules/codec/Makefile.am	ENABLE_SOUT
+taglib	contrib	taglib	modules/meta_engine/Makefile.am	-
+tcp	core		modules/access/Makefile.am	-
+tdummy	core		modules/text_renderer/Makefile.am	-
+telx	core	core(off: zvbi)	modules/codec/Makefile.am	-
+textst	core		modules/codec/Makefile.am	-
+theora	contrib	theora	modules/codec/Makefile.am	-
+timecode	core		modules/access/Makefile.am	-
+tizen_audio	other-os	other-os	modules/audio_output/Makefile.am	-
+tospdif	core		modules/audio_filter/Makefile.am	-
+transform	core		modules/video_filter/Makefile.am	-
+tremor	contrib	tremor(off: vorbis)	modules/codec/Makefile.am	-
+trivial_channel_mixer	core		modules/audio_filter/Makefile.am	-
+ts	contrib	dvbpsi	modules/demux/Makefile.am	HAVE_DVBPSI
+tta	core		modules/demux/Makefile.am	-
+ttml	core		modules/codec/Makefile.am	-
+twolame	contrib	twolame	modules/codec/Makefile.am	-
+ty	core		modules/demux/Makefile.am	-
+udev	other-os	other-os	modules/services_discovery/Makefile.am	-
+udp	core		modules/access/Makefile.am	-
+ugly_resampler	core		modules/audio_filter/Makefile.am	-
+uleaddvaudio	core		modules/codec/Makefile.am	-
+upnp	contrib	upnp	modules/services_discovery/Makefile.am	-
+v4l2	other-os	HAVE_V4L2	modules/access/Makefile.am	HAVE_V4L2
+vaapi	other-os	HAVE_AVCODEC_VAAPI	modules/codec/Makefile.am	HAVE_AVCODEC_VAAPI
+vaapi_drm	other-os	HAVE_AVCODEC_VAAPI & HAVE_VAAPI_DRM	modules/codec/Makefile.am	HAVE_AVCODEC_VAAPI&HAVE_VAAPI_DRM
+vaapi_filters	other-os	HAVE_VAAPI	modules/hw/vaapi/Makefile.am	HAVE_VAAPI
+vc1	core		modules/demux/Makefile.am	-
+vcd	core	core	modules/access/Makefile.am	-
+vdpau_adjust	other-os	HAVE_VDPAU	modules/hw/vdpau/Makefile.am	HAVE_VDPAU
+vdpau_avcodec	other-os	HAVE_VDPAU & HAVE_AVCODEC_VDPAU	modules/hw/vdpau/Makefile.am	HAVE_VDPAU&HAVE_AVCODEC_VDPAU
+vdpau_chroma	other-os	HAVE_VDPAU	modules/hw/vdpau/Makefile.am	HAVE_VDPAU
+vdpau_deinterlace	other-os	HAVE_VDPAU	modules/hw/vdpau/Makefile.am	HAVE_VDPAU
+vdpau_display	other-os	HAVE_VDPAU & HAVE_XCB	modules/hw/vdpau/Makefile.am	HAVE_VDPAU&HAVE_XCB
+vdpau_sharpen	other-os	HAVE_VDPAU	modules/hw/vdpau/Makefile.am	HAVE_VDPAU
+vdr	core		modules/access/Makefile.am	-
+vdummy	core		modules/video_output/Makefile.am	-
+vhs	core		modules/video_filter/Makefile.am	-
+videotoolbox	other-os	other-os	modules/codec/Makefile.am	-
+visual	core		modules/visualization/Makefile.am	-
+vmem	core		modules/video_output/Makefile.am	-
+vnc	contrib	vncclient	modules/access/Makefile.am	-
+vobsub	core		modules/demux/Makefile.am	-
+voc	core		modules/demux/Makefile.am	-
+vod_rtsp	core		modules/misc/Makefile.am	ENABLE_SOUT
+volume_neon	core		modules/arm_neon/Makefile.am	HAVE_NEON
+vorbis	contrib	vorbis	modules/codec/Makefile.am	-
+vout_ios	other-os	HAVE_IOS	modules/video_output/Makefile.am	HAVE_IOS
+vout_macosx	other-os	HAVE_OSX	modules/video_output/Makefile.am	HAVE_OSX
+vpx	contrib	vpx	modules/codec/Makefile.am	-
+vsxu	other-os	other-os	modules/visualization/Makefile.am	-
+wall	core		modules/video_splitter/Makefile.am	-
+wasapi	core		modules/audio_output/Makefile.am	HAVE_WASAPI
+wav	core		modules/demux/Makefile.am	-
+wave	core		modules/video_filter/Makefile.am	-
+waveout	core		modules/audio_output/Makefile.am	HAVE_WIN32_DESKTOP
+webvtt	core		modules/codec/Makefile.am	-
+wgl	no-rt	no OpenGL on RT	modules/video_output/Makefile.am	HAVE_WIN32_DESKTOP
+win_hotkeys	core		modules/control/Makefile.am	HAVE_WIN32_DESKTOP
+win_msg	core		modules/control/Makefile.am	HAVE_WIN32_DESKTOP
+windrive	core		modules/services_discovery/Makefile.am	HAVE_WIN32_DESKTOP
+wingdi	core		modules/video_output/Makefile.am	HAVE_WIN32_DESKTOP
+winhibit	core		modules/video_output/Makefile.am	HAVE_WIN32_DESKTOP
+winstore	other-os	HAVE_WINSTORE	modules/audio_output/Makefile.am	HAVE_WASAPI&HAVE_WINSTORE
+wl_shell	other-os	HAVE_WAYLAND	modules/video_output/Makefile.am	HAVE_WAYLAND
+wl_shm	other-os	HAVE_WAYLAND	modules/video_output/Makefile.am	HAVE_WAYLAND
+wma_fixed	core	off by default	modules/codec/Makefile.am	-
+x262	contrib	x262(off)	modules/codec/Makefile.am	-
+x264	contrib	x264	modules/codec/Makefile.am	-
+x26410b	contrib	x264	modules/codec/Makefile.am	-
+x265	contrib	x265	modules/codec/Makefile.am	-
+xa	core		modules/demux/Makefile.am	-
+xcb_apps	other-os	HAVE_XCB	modules/services_discovery/Makefile.am	HAVE_XCB
+xcb_hotkeys	other-os	HAVE_XCB_KEYSYMS	modules/control/Makefile.am	HAVE_XCB_KEYSYMS
+xcb_screen	other-os	HAVE_XCB	modules/access/Makefile.am	HAVE_XCB
+xcb_window	other-os	HAVE_XCB	modules/video_output/Makefile.am	HAVE_XCB
+xcb_x11	other-os	HAVE_XCB	modules/video_output/Makefile.am	HAVE_XCB
+xcb_xv	other-os	HAVE_XCB & HAVE_XCB_XVIDEO	modules/video_output/Makefile.am	HAVE_XCB&HAVE_XCB_XVIDEO
+xdg_screensaver	other-os	HAVE_XCB	modules/misc/Makefile.am	HAVE_XCB
+xdg_shell	other-os	HAVE_WAYLAND	modules/video_output/Makefile.am	HAVE_WAYLAND
+xml	contrib	libxml2	modules/misc/Makefile.am	-
+xwd	other-os	HAVE_XCB	modules/codec/Makefile.am	HAVE_XCB
+yuv	core		modules/video_output/Makefile.am	-
+yuv_rgb_neon	core		modules/arm_neon/Makefile.am	HAVE_NEON
+yuvp	core		modules/video_chroma/Makefile.am	-
+yuy2_i420	core		modules/video_chroma/Makefile.am	-
+yuy2_i422	core		modules/video_chroma/Makefile.am	-
+zvbi	contrib	zvbi	modules/codec/Makefile.am	-

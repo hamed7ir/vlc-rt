@@ -1,0 +1,847 @@
+From: VLC RT
+Subject: [PATCH] qt: the rt looks
+
+the rt colours of 7-zip rt and notepad++ rt (kodi rt purple first), or vlc classic. an rt colour draws the
+whole interface dark in that colour with fusion, slightly bigger for touch, with the toolbar glyphs, the seek
+bar and the cone in the colour (vlcrt-icons.dll). vlc classic is vlc's own look; it is also the fallback
+when vlcrt-icons.dll is missing. tools > preferences > interface > look; setup's choice is the default.
+in a setup install the shortcuts, taskbar pins and file icons follow the colour.
+
+files: 10
+---
+diff --git a/modules/gui/qt/components/controller.cpp b/modules/gui/qt/components/controller.cpp
+index e1529d2..edcf063 100644
+--- a/modules/gui/qt/components/controller.cpp
++++ b/modules/gui/qt/components/controller.cpp
+@@ -41,6 +41,7 @@
+ 
+ #include "util/input_slider.hpp"                         /* SeekSlider */
+ #include "util/customwidgets.hpp"                       /* qEventToKey */
++#include "util/vlcrt_look.hpp"                 /* VLC RT: glyph colours, touch sizes */
+ 
+ #include "adapters/seekpoints.hpp"
+ 
+@@ -107,8 +108,9 @@ void AbstractController::setupButton( QAbstractButton *aButton )
+     sizePolicy.setVerticalStretch( 0 );
+ 
+     aButton->setSizePolicy( sizePolicy );
+-    aButton->setFixedSize( QSize( 26, 26 ) );
+-    aButton->setIconSize( QSize( 20, 20 ) );
++    /* VLC RT: an RT look makes them a little bigger for touch */
++    aButton->setFixedSize( QSize( VlcRt::touch( 26 ), VlcRt::touch( 26 ) ) );
++    aButton->setIconSize( QSize( VlcRt::touch( 20 ), VlcRt::touch( 20 ) ) );
+     aButton->setFocusPolicy( Qt::NoFocus );
+ }
+ 
+@@ -210,10 +212,10 @@ void AbstractController::createAndAddWidget( QBoxLayout *controlLayout_,
+ 
+ #define BUTTON_SET_BAR( a_button ) \
+     a_button->setToolTip( qtr( tooltipL[button] ) ); \
+-    a_button->setIcon( QIcon( iconL[button] ) );
++    a_button->setIcon( VlcRt::toolbarIcon( iconL[button] ) );
+ #define BUTTON_SET_BAR2( button, image, tooltip ) \
+     button->setToolTip( tooltip );          \
+-    button->setIcon( QIcon( ":/"#image ".svg" ) );
++    button->setIcon( VlcRt::toolbarIcon( ":/"#image ".svg" ) );
+ 
+ #define ENABLE_ON_VIDEO( a ) \
+     connect( THEMIM->getIM(), &InputManager::voutChanged, a, &QToolButton::setEnabled ); \
+@@ -530,8 +532,8 @@ void AbstractController::applyAttributes( QToolButton *tmpButton, bool b_flat, b
+             tmpButton->setAutoRaise( b_flat );
+         if( b_big )
+         {
+-            tmpButton->setFixedSize( QSize( 32, 32 ) );
+-            tmpButton->setIconSize( QSize( 26, 26 ) );
++            tmpButton->setFixedSize( QSize( VlcRt::touch( 32 ), VlcRt::touch( 32 ) ) );
++            tmpButton->setIconSize( QSize( VlcRt::touch( 26 ), VlcRt::touch( 26 ) ) );
+         }
+     }
+ }
+diff --git a/modules/gui/qt/components/interface_widgets.cpp b/modules/gui/qt/components/interface_widgets.cpp
+index cb48dc5..7b988e8 100644
+--- a/modules/gui/qt/components/interface_widgets.cpp
++++ b/modules/gui/qt/components/interface_widgets.cpp
+@@ -70,6 +70,7 @@ static inline int qrand() {
+ 
+ #include <vlc_vout.h>
+ #include <vlc_vout_window.h>
++#include "util/vlcrt_look.hpp"   /* VLC RT: the cone in the look's colour */
+ 
+ /**********************************************************************
+  * Video Widget. A simple frame on which video is drawn
+@@ -492,6 +493,13 @@ void BackgroundWidget::paintEvent( QPaintEvent *e )
+ #else
+     qreal dpr = devicePixelRatio();
+ #endif
++    /* VLC RT: an RT look shows the cone in its colour (VlcRT-icons.dll) instead of VLC's orange ones */
++    if( VlcRt::isRt() && pixmapUrl.startsWith( ":/logo/vlc128" ) )
++    {
++        const QPixmap cone = VlcRt::cone( qRound( 128 * dpr ) );
++        if( !cone.isNull() )
++            pixmap = cone;
++    }
+     pixmap.setDevicePixelRatio( dpr );
+ 
+     i_maxwidth  = __MIN( maximumWidth(), width() ) - MARGIN * 2;
+diff --git a/modules/gui/qt/components/simple_preferences.cpp b/modules/gui/qt/components/simple_preferences.cpp
+index fe5b6ed..55bb1fe 100644
+--- a/modules/gui/qt/components/simple_preferences.cpp
++++ b/modules/gui/qt/components/simple_preferences.cpp
+@@ -60,6 +60,8 @@
+ #endif
+ #include <vlc_modules.h>
+ #include <vlc_arrays.h>
++#include "util/vlcrt_look.hpp"   /* VLC RT: the look */
++#include <QGridLayout>
+ 
+ static struct {
+     const char iso[6];
+@@ -804,6 +806,36 @@ SPrefsPanel::SPrefsPanel( intf_thread_t *_p_intf, QWidget *_parent,
+             });
+             optionWidgets["styleCB"] = ui.stylesCombo;
+ 
++            /* VLC RT: the look (an RT colour or VLC classic), on the Qt page under the style */
++            {
++                QComboBox *rtLook = new QComboBox;
++                for( int i = 0; i <= VlcRt::Classic; i++ )
++                    rtLook->addItem( VlcRt::name( i ), i );
++                rtLook->setCurrentIndex( VlcRt::look() );
++                QLabel *rtLabel = new QLabel( qtr( "Look:" ) );
++                rtLabel->setBuddy( rtLook );
++                QLabel *rtNote = new QLabel( qtr( "An RT colour draws VLC dark in that colour, a little bigger for "
++                    "touch, with the icons in the colour. VLC classic is VLC's own look and icon (the style and the dark "
++                    "palette above apply to it). VLC takes a new look when it starts again." ) );
++                rtNote->setWordWrap( true );
++                if( QGridLayout *g = qobject_cast<QGridLayout *>( ui.stylesCombo->parentWidget()->layout() ) )
++                {
++                    const int row = g->rowCount();
++                    g->addWidget( rtLabel, row, 0, 1, 2 );
++                    g->addWidget( rtLook, row, 2, 1, 2 );
++                    g->addWidget( rtNote, row + 1, 0, 1, 5 );
++                }
++                auto classicOnly = [ui]( int l ) {
++                    ui.stylesCombo->setEnabled( l == VlcRt::Classic );
++                    ui.qtdark->setEnabled( l == VlcRt::Classic );
++                };
++                classicOnly( VlcRt::look() );
++                connect( rtLook, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [rtLook, classicOnly]( int ) {
++                    classicOnly( rtLook->currentData().toInt() );
++                });
++                optionWidgets["rtLookCB"] = rtLook;
++            }
++
+             radioGroup = new QButtonGroup(this);
+             radioGroup->addButton( ui.qt, 0 );
+             radioGroup->addButton( ui.skins, 1 );
+@@ -1134,6 +1166,10 @@ void SPrefsPanel::apply()
+         if( qobject_cast<QComboBox *>(optionWidgets["styleCB"]) )
+             getSettings()->setValue( "MainWindow/QtStyle",
+                 qobject_cast<QComboBox *>(optionWidgets["styleCB"])->currentText() );
++        /* VLC RT: a new look (used from the next start; Setup's update keeps it) */
++        if( QComboBox *rt = qobject_cast<QComboBox *>( optionWidgets["rtLookCB"] ) )
++            if( rt->currentData().toInt() != VlcRt::look() )
++                VlcRt::saveLook( p_intf, rt->currentData().toInt() );
+ #ifdef _WIN32
+     saveLang();
+ #endif
+diff --git a/modules/gui/qt/qt.cpp b/modules/gui/qt/qt.cpp
+index f33fdb4..69383b6 100644
+--- a/modules/gui/qt/qt.cpp
++++ b/modules/gui/qt/qt.cpp
+@@ -47,6 +47,7 @@
+ #include "dialogs/help.hpp"     /* Launch Update */
+ #include "recents.hpp"          /* Recents Item destruction */
+ #include "util/qvlcapp.hpp"     /* QVLCApplication definition */
++#include "util/vlcrt_look.hpp"  /* VLC RT: the RT colours or VLC classic */
+ #include "components/playlist/playlist_model.hpp" /* for ~PLModel() */
+ 
+ #include <vlc_plugin.h>
+@@ -122,6 +123,10 @@ static void ShowDialog   ( intf_thread_t *, int, int, intf_dialog_args_t * );
+ 
+ #define ERROR_TEXT N_( "Show unimportant error and warnings dialogs" )
+ 
++#define QT_RT_LOOK_TEXT N_( "Look" )
++#define QT_RT_LOOK_LONGTEXT N_( "VLC RT: an RT colour (the whole interface dark in that colour, a little bigger "\
++                               "for touch, the icons in the colour) or VLC classic (VLC's own look and icon)." )
++
+ #define QT_DARK_TEXT N_( "Enable Dark Mode" )
+ #define QT_DARK_LONGTEXT N_( "Applies a dark theme to the style." )
+ 
+@@ -197,6 +202,11 @@ static void ShowDialog   ( intf_thread_t *, int, int, intf_dialog_args_t * );
+ 
+ #define CONTINUE_PLAYBACK_TEXT N_("Continue playback?")
+ 
++/* VLC RT: -1 = the look Setup chose (purple without one), 0-7 the RT colours, 8 VLC classic */
++static const int i_rt_look_list[] = { -1, 0, 1, 2, 3, 4, 5, 6, 7, 8 };
++static const char *const psz_rt_look_list_text[] = { N_( "Setup's choice" ), N_( "Purple (Kodi RT)" ), N_( "Blue" ),
++    N_( "Teal" ), N_( "Green" ), N_( "Orange" ), N_( "Red" ), N_( "Pink" ), N_( "Gray" ), N_( "VLC classic" ) };
++
+ static const int i_notification_list[] =
+     { NOTIFICATION_NEVER, NOTIFICATION_MINIMIZED, NOTIFICATION_ALWAYS };
+ 
+@@ -262,6 +272,8 @@ vlc_module_begin ()
+             change_integer_list(i_continue_list, psz_continue_list_text )
+     add_bool( "qt-dark-palette", false, QT_DARK_TEXT,
+                   QT_DARK_LONGTEXT, false )
++    add_integer( "qt-rt-look", -1, QT_RT_LOOK_TEXT, QT_RT_LOOK_LONGTEXT, false )
++            change_integer_list( i_rt_look_list, psz_rt_look_list_text )
+ 
+ #ifdef UPDATE_CHECK
+     add_bool( "qt-updates-notif", true, UPDATER_TEXT,
+@@ -390,7 +402,8 @@ static bool HasX11( vlc_object_t *obj )
+ #endif
+ 
+ bool isDarkPaletteEnabled(intf_thread_t *p_intf) {
+-    static const bool darkPalette = var_InheritBool( p_intf, "qt-dark-palette" );
++    /* VLC RT: an RT colour is dark too (VlcRt::init ran before the first call) */
++    static const bool darkPalette = VlcRt::isRt() || var_InheritBool( p_intf, "qt-dark-palette" );
+     return darkPalette;
+ }
+ 
+@@ -602,6 +615,11 @@ static void *ThreadPlatform( void *obj, char *platform_name )
+     else
+         app.setWindowIcon( QIcon::fromTheme( "vlc", QIcon( ":/logo/vlc256.png" ) ) );
+ 
++    /* VLC RT: the look, before the main window is made: an RT colour sets the style, palette and window icon
++     * (VlcRT-icons.dll); every look points the Setup install's icons at its colour */
++    VlcRt::init( p_intf );
++    VlcRt::apply( app );
++
+     /* Initialize the Dialog Provider and the Main Input Manager */
+     DialogsProvider::getInstance( p_intf );
+     MainInputManager* mim = MainInputManager::getInstance( p_intf );
+@@ -676,7 +694,9 @@ static void *ThreadPlatform( void *obj, char *platform_name )
+     p_sys->filepath =
+          getSettings()->value( "filedialog-path", homeUrl ).toUrl();
+ 
+-    /* Loads and tries to apply the preferred QStyle */
++    /* Loads and tries to apply the preferred QStyle (VLC RT: VLC classic only, an RT look has its own) */
++    if( !VlcRt::isRt() )
++    {
+     QString s_style = getSettings()->value( "MainWindow/QtStyle", "" ).toString();
+     if (!s_style.isEmpty())
+         QApplication::setStyle( s_style );
+@@ -684,6 +704,7 @@ static void *ThreadPlatform( void *obj, char *platform_name )
+     // Apply dark palette only if dark palette is enabled
+     if (isDarkPaletteEnabled(p_intf))
+         applyDarkPalette();
++    }
+ 
+     /* Launch */
+     app.exec();
+@@ -919,3 +940,6 @@ static void WindowClose( vout_window_t *p_wnd )
+ #endif
+     delete sys;
+ }
++
++/* VLC RT: the looks (one more source file without touching the automake files) */
++#include "util/vlcrt_look.cpp"
+diff --git a/modules/gui/qt/styles/seekstyle.cpp b/modules/gui/qt/styles/seekstyle.cpp
+index 5d99d64..8e1489d 100644
+--- a/modules/gui/qt/styles/seekstyle.cpp
++++ b/modules/gui/qt/styles/seekstyle.cpp
+@@ -29,6 +29,7 @@
+ #include <QStyleOptionSlider>
+ #include <QPainter>
+ #include <QDebug>
++#include "util/vlcrt_look.hpp"   /* VLC RT: the look's shades */
+ 
+ #define RADIUS 3
+ #define CHAPTERSSPOTSIZE 3
+@@ -103,6 +104,10 @@ void SeekStyle::drawComplexControl( ComplexControl cc, const QStyleOptionComplex
+                 {
+                     QColor top(0x25, 0x25, 0x25);
+                     QColor bot(0x65, 0x65, 0x65);
++                    if (VlcRt::isRt()) {   /* VLC RT: the groove in the look's own shades */
++                        top = slideroptions->palette.color(QPalette::AlternateBase);
++                        bot = slideroptions->palette.color(QPalette::Midlight);
++                    }
+ 
+                     backgroundGradient.setColorAt(0.00, top);
+                     backgroundGradient.setColorAt(1.00, bot);
+@@ -120,6 +125,8 @@ void SeekStyle::drawComplexControl( ComplexControl cc, const QStyleOptionComplex
+                         /* use accent color on windows dark mode */
+                         foregroundBase = slideroptions->palette.color(QPalette::Highlight);
+                     #endif
++                    if (VlcRt::isRt())   /* VLC RT: the look's accent */
++                        foregroundBase = VlcRt::accent();
+                     /* adjust gradient dynamically based on accent */
+                     int v = foregroundBase.value();
+                     int lighterFactor = 130 + (255 - v) / 3;
+diff --git a/modules/gui/qt/util/imagehelper.cpp b/modules/gui/qt/util/imagehelper.cpp
+index 82d8987..87e7f17 100644
+--- a/modules/gui/qt/util/imagehelper.cpp
++++ b/modules/gui/qt/util/imagehelper.cpp
+@@ -31,6 +31,7 @@
+ #include <QScreen>
+ #include <QSvgRenderer>
+ #include "imagehelper.hpp"
++#include "util/vlcrt_look.hpp"   /* VLC RT: recoloured glyphs */
+ 
+ 
+ QPixmap ImageHelper::loadSvgToPixmap( const QString &path, qint32 i_width, qint32 i_height )
+@@ -46,6 +47,10 @@ QPixmap ImageHelper::loadSvgToPixmap( const QString &path, qint32 i_width, qint3
+     pixmap.fill( Qt::transparent );
+ 
+     QSvgRenderer renderer( path );
++    /* VLC RT: an RT look draws VLC's grey glyphs and orange in its own shades (the volume icons and slider) */
++    const QByteArray rt = VlcRt::recolouredSvg( path );
++    if( !rt.isEmpty() )
++        renderer.load( rt );
+     QPainter painter;
+ 
+     painter.begin( &pixmap );
+diff --git a/modules/gui/qt/util/qvlcframe.hpp b/modules/gui/qt/util/qvlcframe.hpp
+index 1b82668..58fcc22 100644
+--- a/modules/gui/qt/util/qvlcframe.hpp
++++ b/modules/gui/qt/util/qvlcframe.hpp
+@@ -58,6 +58,9 @@
+ 
+         if (!dwmSetWindowAttributeFunc || !hwnd)
+             return false;
++        /* VLC RT test switch: keep the frames light, as on RT 8.1 and Windows 10 1703 (no dark frames there) */
++        if (getenv("VLCRT_OLD_DARKMODE"))
++            return false;
+ 
+         const BOOL pvAttribute = enable ? TRUE : FALSE;
+ 
+diff --git a/modules/gui/qt/util/vlcrt_look.cpp b/modules/gui/qt/util/vlcrt_look.cpp
+new file mode 100644
+index 0000000..35d8ba4
+--- /dev/null
++++ b/modules/gui/qt/util/vlcrt_look.cpp
+@@ -0,0 +1,437 @@
++/*****************************************************************************
++ * vlcrt_look.cpp: VLC RT's looks (see vlcrt_look.hpp)
++ *****************************************************************************
++ * VLC RT, a port of VLC to ARM32 Windows. GPL-2.0-or-later, like VLC. Included by qt.cpp (one more source file
++ * without touching VLC's automake files). The icon re-pointing follows Notepad++ RT's NppRtIcons.cpp and 7-Zip RT's
++ * IconColours.cpp; the palettes are branding\make-tones.py's (util/vlcrt_tones.h).
++ *****************************************************************************/
++#ifdef _WIN32
++# ifndef NOMINMAX
++#  define NOMINMAX
++# endif
++# include <windows.h>
++# include <shlobj.h>
++#endif
++
++#include "util/vlcrt_look.hpp"
++#include "util/vlcrt_tones.h"
++
++#include <QApplication>
++#include <QFile>
++#include <QImage>
++#include <QPainter>
++#include <QProxyStyle>
++#include <QStyleFactory>
++#include <QStyleOption>
++#include <QSvgRenderer>
++
++#include <string>
++#include <vector>
++
++namespace VlcRt
++{
++    static int s_look = Classic;
++    static bool s_inited = false;
++#ifdef _WIN32
++    static const wchar_t kAppKey[] = L"Software\\VLC RT";
++    static const wchar_t kUninstallKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\VLC media player RT";
++    static const wchar_t kIconsDll[] = L"VlcRT-icons.dll";
++    static const wchar_t kProgIdPrefix[] = L"VLCRT.";
++    static const wchar_t kShortcut[] = L"VLC media player RT.lnk";
++    static const int kAppIcon = 99;
++
++    static int iconId( int colour, int n ) { return ( colour + 1 ) * 100 + n; }
++
++    static std::wstring exeDir()   /* with the backslash at its end */
++    {
++        wchar_t p[MAX_PATH] = {};
++        ::GetModuleFileNameW( nullptr, p, MAX_PATH );
++        std::wstring s = p;
++        return s.substr( 0, s.find_last_of( L'\\' ) + 1 );
++    }
++
++    static bool sameText( const std::wstring &a, const std::wstring &b )
++    {
++        return ::CompareStringOrdinal( a.c_str(), (int)a.size(), b.c_str(), (int)b.size(), TRUE ) == CSTR_EQUAL;
++    }
++
++    static bool readString( HKEY root, const wchar_t *key, const wchar_t *name, std::wstring &out )
++    {
++        wchar_t buf[1024] = {};
++        DWORD size = sizeof( buf );
++        if( ::RegGetValueW( root, key, name, RRF_RT_REG_SZ, nullptr, buf, &size ) != ERROR_SUCCESS )
++            return false;
++        out = buf;
++        return true;
++    }
++
++    static bool readDword( const wchar_t *name, DWORD &out )
++    {
++        DWORD size = sizeof( out );
++        return ::RegGetValueW( HKEY_CURRENT_USER, kAppKey, name, RRF_RT_REG_DWORD, nullptr, &out, &size ) == ERROR_SUCCESS;
++    }
++#endif
++
++    void init( intf_thread_t *p_intf )
++    {
++        if( s_inited )
++            return;
++        s_inited = true;
++        int v = (int)var_InheritInteger( p_intf, "qt-rt-look" );
++#ifdef _WIN32
++        if( v < 0 )   /* Setup's choice */
++        {
++            DWORD d = 0xFFFFFFFF;
++            if( readDword( L"Look", d ) && d <= Classic )
++                v = (int)d;
++        }
++#endif
++        s_look = ( v < 0 || v > Classic ) ? 0 : v;   /* VLC RT's own default: Kodi RT purple */
++    }
++
++    int look() { return s_look; }
++    bool isRt() { return s_look < Classic; }
++
++    QString name( int l )
++    {
++        if( l >= 0 && l < Colours )
++            return qtr( vlcrt_tones[l].name );
++        return qtr( "VLC classic" );
++    }
++
++    int touch( int px ) { return isRt() ? ( px * 13 + 5 ) / 10 : px; }
++
++    /* the RT style: Fusion (drawn by Qt itself, the same on RT 8.1 and Windows 10) a little bigger for touch */
++    class Style : public QProxyStyle
++    {
++    public:
++        explicit Style( QStyle *base ) : QProxyStyle( base ) {}
++
++        int pixelMetric( PixelMetric m, const QStyleOption *o = nullptr, const QWidget *w = nullptr ) const override
++        {
++            switch( m )
++            {
++            case PM_ScrollBarExtent:          return 20;   /* a finger-wide scroll bar (Fusion 14) */
++            case PM_SmallIconSize:            return 20;   /* menus and lists (16) */
++            case PM_ButtonIconSize:           return 20;
++            case PM_ToolBarIconSize:          return 26;
++            case PM_IndicatorWidth:
++            case PM_IndicatorHeight:
++            case PM_ExclusiveIndicatorWidth:
++            case PM_ExclusiveIndicatorHeight: return 18;   /* check and radio boxes (13) */
++            case PM_SliderThickness:
++            case PM_SliderLength:             return QProxyStyle::pixelMetric( m, o, w ) + 6;
++            default:                          return QProxyStyle::pixelMetric( m, o, w );
++            }
++        }
++
++        QSize sizeFromContents( ContentsType t, const QStyleOption *o, const QSize &s, const QWidget *w ) const override
++        {
++            QSize r = QProxyStyle::sizeFromContents( t, o, s, w );
++            switch( t )
++            {
++            case CT_MenuItem:
++                if( const QStyleOptionMenuItem *mi = qstyleoption_cast<const QStyleOptionMenuItem *>( o ) )
++                    if( mi->menuItemType != QStyleOptionMenuItem::Separator )
++                        r.rheight() += 10;                     /* taller menu rows */
++                break;
++            case CT_MenuBarItem: r.rheight() += 8; r.rwidth() += 8; break;
++            case CT_ItemViewItem: r.rheight() += 6; break;    /* playlist and list rows */
++            case CT_PushButton:  r.setHeight( qMax( r.height(), 32 ) ); break;
++            case CT_ComboBox:    r.setHeight( qMax( r.height(), 30 ) ); break;
++            default: break;
++            }
++            return r;
++        }
++    };
++
++    QPalette palette( int c )
++    {
++        const VlcRtTone &t = vlcrt_tones[c < 0 || c >= Colours ? 0 : c];
++        const QColor window( QRgb( t.window ) ), base( QRgb( t.list ) ), button( QRgb( t.control ) ),
++                     header( QRgb( t.header ) ), border( QRgb( t.border ) ), text( QRgb( t.text ) ),
++                     dim( QRgb( t.textdim ) ), accent( QRgb( t.accent ) ), select( QRgb( t.select ) ),
++                     selectdim( QRgb( t.selectdim ) ), off( QRgb( t.buttonoff ) ), head( QRgb( t.texthead ) );
++        QPalette p;
++        for( QPalette::ColorGroup g : { QPalette::Active, QPalette::Inactive, QPalette::Disabled } )
++        {
++            const bool dis = g == QPalette::Disabled;
++            p.setColor( g, QPalette::Window, window );
++            p.setColor( g, QPalette::WindowText, dis ? dim : text );
++            p.setColor( g, QPalette::Base, base );
++            p.setColor( g, QPalette::AlternateBase, header );
++            p.setColor( g, QPalette::Button, dis ? off : button );
++            p.setColor( g, QPalette::ButtonText, dis ? dim : text );
++            p.setColor( g, QPalette::Text, dis ? dim : text );
++            p.setColor( g, QPalette::BrightText, Qt::white );
++            p.setColor( g, QPalette::Highlight, dis ? selectdim : ( g == QPalette::Inactive ? selectdim : select ) );
++            p.setColor( g, QPalette::HighlightedText, dis ? dim : Qt::white );
++            p.setColor( g, QPalette::Link, head );
++            p.setColor( g, QPalette::LinkVisited, accent );
++            p.setColor( g, QPalette::ToolTipBase, header );
++            p.setColor( g, QPalette::ToolTipText, text );
++            p.setColor( g, QPalette::PlaceholderText, dim );
++            p.setColor( g, QPalette::Light, border.lighter( 130 ) );
++            p.setColor( g, QPalette::Midlight, border );
++            p.setColor( g, QPalette::Mid, border.darker( 130 ) );
++            p.setColor( g, QPalette::Dark, base.darker( 140 ) );
++            p.setColor( g, QPalette::Shadow, Qt::black );
++        }
++        return p;
++    }
++
++    QColor accent()
++    {
++        return QColor( QRgb( vlcrt_tones[isRt() ? s_look : 0].accent ) );
++    }
++
++    QByteArray recolouredSvg( const QString &svg )
++    {
++        if( !isRt() || !svg.endsWith( ".svg" ) )
++            return QByteArray();
++        QFile f( svg );
++        if( !f.open( QIODevice::ReadOnly ) )
++            return QByteArray();
++        QByteArray data = f.readAll();
++        const VlcRtTone &t = vlcrt_tones[s_look];
++        const QByteArray glyph = QColor( QRgb( t.glyph ) ).name().toLatin1();
++        const QByteArray acc = QColor( QRgb( t.accent ) ).name().toLatin1();
++        data.replace( "#747474", glyph );
++        data.replace( "#ff950d", acc );
++        data.replace( "#FF950D", acc );
++        return data;
++    }
++
++    QIcon toolbarIcon( const QString &svg )
++    {
++        const QByteArray data = recolouredSvg( svg );
++        if( data.isEmpty() )
++            return QIcon( svg );
++        QSvgRenderer r( data );
++        if( !r.isValid() )
++            return QIcon( svg );
++        QIcon icon;
++        for( int s : { 16, 20, 24, 26, 32, 34, 40, 48, 64 } )
++        {
++            QPixmap pm( s, s );
++            pm.fill( Qt::transparent );
++            QPainter p( &pm );
++            r.render( &p );
++            p.end();
++            icon.addPixmap( pm );
++        }
++        return icon;
++    }
++
++#ifdef _WIN32
++    /* the program icon of colour c from VlcRT-icons.dll, null when the dll is missing or will not load */
++    static QPixmap dllIcon( int c, int px )
++    {
++        QPixmap out;
++        const std::wstring dll = exeDir() + kIconsDll;
++        if( HMODULE m = ::LoadLibraryExW( dll.c_str(), nullptr, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE ) )
++        {
++            if( HICON h = (HICON)::LoadImageW( m, MAKEINTRESOURCEW( iconId( c, kAppIcon ) ), IMAGE_ICON, px, px, 0 ) )
++            {
++                out = QPixmap::fromImage( QImage::fromHICON( h ) );
++                ::DestroyIcon( h );
++            }
++            ::FreeLibrary( m );
++        }
++        return out;
++    }
++#endif
++
++    QPixmap cone( int px )
++    {
++#ifdef _WIN32
++        if( isRt() )
++            return dllIcon( s_look, px );
++#else
++        VLC_UNUSED( px );
++#endif
++        return QPixmap();
++    }
++
++#ifdef _WIN32
++    /* "C:\folder\VlcRT-icons.dll",-305 -> the icon's number n (5), when it points at this dll */
++    static int ourIconNumber( const std::wstring &value, const std::wstring &dll )
++    {
++        const size_t comma = value.find_last_of( L',' );
++        if( comma == std::wstring::npos || comma == 0 )
++            return -1;
++        std::wstring path = value.substr( 0, comma );
++        if( path.size() >= 2 && path.front() == L'"' && path.back() == L'"' )
++            path = path.substr( 1, path.size() - 2 );
++        if( !sameText( path, dll ) )
++            return -1;
++        const int index = _wtoi( value.c_str() + comma + 1 );
++        return index <= -100 ? ( -index ) % 100 : -1;
++    }
++
++    /* a shortcut to this vlc.exe gets the program icon in the colour */
++    static void repointShortcut( const std::wstring &lnk, const std::wstring &exe, const std::wstring &dll, int id )
++    {
++        if( ::GetFileAttributesW( lnk.c_str() ) == INVALID_FILE_ATTRIBUTES )
++            return;
++        IShellLinkW *link = nullptr;
++        if( FAILED( ::CoCreateInstance( CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, (void **)&link ) ) || !link )
++            return;
++        IPersistFile *file = nullptr;
++        if( SUCCEEDED( link->QueryInterface( IID_IPersistFile, (void **)&file ) ) && file )
++        {
++            wchar_t target[MAX_PATH] = {}, icon[MAX_PATH] = {};
++            int index = 0;
++            if( SUCCEEDED( file->Load( lnk.c_str(), STGM_READWRITE ) ) && SUCCEEDED( link->GetPath( target, MAX_PATH, nullptr, 0 ) ) &&
++                sameText( target, exe ) )
++            {
++                const bool same = SUCCEEDED( link->GetIconLocation( icon, MAX_PATH, &index ) ) && index == -id && sameText( icon, dll );
++                if( !same && SUCCEEDED( link->SetIconLocation( dll.c_str(), -id ) ) && SUCCEEDED( file->Save( lnk.c_str(), TRUE ) ) )
++                    ::SHChangeNotify( SHCNE_UPDATEITEM, SHCNF_PATHW, lnk.c_str(), nullptr );
++            }
++            file->Release();
++        }
++        link->Release();
++    }
++
++    static std::wstring folder( int csidl )   /* with the backslash at its end, or empty */
++    {
++        wchar_t buf[MAX_PATH] = {};
++        if( ::SHGetFolderPathW( nullptr, csidl, nullptr, 0, buf ) != S_OK )
++            return std::wstring();
++        std::wstring s = buf;
++        if( !s.empty() && s.back() != L'\\' )
++            s += L'\\';
++        return s;
++    }
++
++    /* the "Open with" types: their DefaultIcon keeps its type's icon, in the colour */
++    static void repointTypes( const std::wstring &dll, int c )
++    {
++        HKEY classes = nullptr;
++        if( ::RegOpenKeyExW( HKEY_CURRENT_USER, L"Software\\Classes", 0, KEY_READ | KEY_WRITE, &classes ) != ERROR_SUCCESS )
++            return;
++        std::vector<std::wstring> names;
++        wchar_t name[256];
++        for( DWORD i = 0;; ++i )
++        {
++            DWORD len = 256;
++            if( ::RegEnumKeyExW( classes, i, name, &len, nullptr, nullptr, nullptr, nullptr ) != ERROR_SUCCESS )
++                break;
++            if( ::_wcsnicmp( name, kProgIdPrefix, wcslen( kProgIdPrefix ) ) == 0 )
++                names.push_back( name );
++        }
++        for( const std::wstring &n : names )
++        {
++            const std::wstring key = n + L"\\DefaultIcon";
++            std::wstring value;
++            if( !readString( classes, key.c_str(), nullptr, value ) )
++                continue;
++            const int number = ourIconNumber( value, dll );
++            if( number < 0 )
++                continue;
++            const std::wstring v = L"\"" + dll + L"\",-" + std::to_wstring( iconId( c, number ) );
++            if( v != value )
++                ::RegSetKeyValueW( classes, key.c_str(), nullptr, REG_SZ, v.c_str(), (DWORD)( ( v.size() + 1 ) * sizeof( wchar_t ) ) );
++        }
++        ::RegCloseKey( classes );
++    }
++
++    /* a registry value of the form path,index that points at this dll: the program icon in the colour */
++    static void repointValue( const wchar_t *key, const wchar_t *name, const std::wstring &dll, int c )
++    {
++        std::wstring value;
++        if( !readString( HKEY_CURRENT_USER, key, name, value ) || ourIconNumber( value, dll ) != kAppIcon )
++            return;
++        const std::wstring v = dll + L",-" + std::to_wstring( iconId( c, kAppIcon ) );
++        if( v != value )
++            ::RegSetKeyValueW( HKEY_CURRENT_USER, key, name, REG_SZ, v.c_str(), (DWORD)( ( v.size() + 1 ) * sizeof( wchar_t ) ) );
++    }
++
++    /* the Setup install's icons in colour c (every look; VLC classic = the original cone) */
++    static void repointInstall( int c )
++    {
++        const std::wstring dir = exeDir();
++        const std::wstring dll = dir + kIconsDll;
++        std::wstring installed;
++        if( ::GetFileAttributesW( dll.c_str() ) == INVALID_FILE_ATTRIBUTES || !readString( HKEY_CURRENT_USER, kAppKey, L"Path", installed ) )
++            return;
++        if( !installed.empty() && installed.back() != L'\\' )
++            installed += L'\\';
++        if( !sameText( installed, dir ) )
++            return;   /* a portable copy: only its window icon follows the look */
++        DWORD saved = 0xFFFFFFFF;
++        readDword( L"IconColour", saved );
++        const bool changed = saved != (DWORD)c;
++        if( changed )
++        {
++            const DWORD cv = (DWORD)c;
++            ::RegSetKeyValueW( HKEY_CURRENT_USER, kAppKey, L"IconColour", REG_DWORD, &cv, sizeof( cv ) );
++            repointTypes( dll, c );
++            repointValue( L"Software\\VLC RT\\Capabilities", L"ApplicationIcon", dll, c );
++            repointValue( kUninstallKey, L"DisplayIcon", dll, c );
++        }
++        /* the shortcuts and taskbar pins at every start (each written only when its icon differs) */
++        const std::wstring exe = dir + L"vlc.exe";
++        const int id = iconId( c, kAppIcon );
++        const std::wstring programs = folder( CSIDL_PROGRAMS ), desktop = folder( CSIDL_DESKTOPDIRECTORY );
++        if( !programs.empty() )
++            repointShortcut( programs + kShortcut, exe, dll, id );
++        if( !desktop.empty() )
++            repointShortcut( desktop + kShortcut, exe, dll, id );
++        std::wstring pins = folder( CSIDL_APPDATA );
++        if( !pins.empty() )
++        {
++            pins += L"Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar\\";
++            WIN32_FIND_DATAW fd{};
++            const HANDLE h = ::FindFirstFileW( ( pins + L"*.lnk" ).c_str(), &fd );
++            if( h != INVALID_HANDLE_VALUE )
++            {
++                do
++                    repointShortcut( pins + fd.cFileName, exe, dll, id );
++                while( ::FindNextFileW( h, &fd ) );
++                ::FindClose( h );
++            }
++        }
++        if( changed )
++            ::SHChangeNotify( SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr );
++    }
++#endif
++
++    void apply( QApplication &app )
++    {
++#ifdef _WIN32
++        repointInstall( s_look );
++#endif
++        if( !isRt() )
++            return;
++        if( QStyle *fusion = QStyleFactory::create( "Fusion" ) )
++            app.setStyle( new Style( fusion ) );
++        app.setPalette( palette( s_look ) );
++#ifdef _WIN32
++        QIcon icon;
++        for( int s : { 16, 20, 24, 32, 40, 48, 64, 128, 256 } )
++        {
++            const QPixmap pm = dllIcon( s_look, s );
++            if( !pm.isNull() )
++                icon.addPixmap( pm );
++        }
++        if( !icon.isNull() )
++            app.setWindowIcon( icon );   /* without VlcRT-icons.dll the cone VLC set stays */
++#endif
++    }
++
++    void saveLook( intf_thread_t *p_intf, int l )
++    {
++        config_PutInt( p_intf, "qt-rt-look", l );
++#ifdef _WIN32
++        const DWORD v = (DWORD)l;
++        HKEY k = nullptr;
++        if( ::RegCreateKeyExW( HKEY_CURRENT_USER, kAppKey, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &k, nullptr ) == ERROR_SUCCESS )
++        {
++            ::RegSetValueExW( k, L"Look", 0, REG_DWORD, (const BYTE *)&v, sizeof( v ) );
++            ::RegCloseKey( k );
++        }
++#endif
++    }
++}
+diff --git a/modules/gui/qt/util/vlcrt_look.hpp b/modules/gui/qt/util/vlcrt_look.hpp
+new file mode 100644
+index 0000000..b14567e
+--- /dev/null
++++ b/modules/gui/qt/util/vlcrt_look.hpp
+@@ -0,0 +1,59 @@
++/*****************************************************************************
++ * vlcrt_look.hpp: VLC RT's looks - the RT colours (7-Zip RT, Notepad++ RT, Kodi RT) or VLC classic
++ *****************************************************************************
++ * VLC RT, a port of VLC to ARM32 Windows (Windows RT 8.1, Windows 10 ARM32). GPL-2.0-or-later, like VLC.
++ *
++ * qt-rt-look: 0-7 an RT colour (purple, blue, teal, green, orange, red, pink, gray), 8 VLC classic, -1 the one
++ * Setup chose (HKCU\Software\VLC RT\Look; purple without it). An RT colour draws the whole interface itself: the
++ * Fusion style with the colour's dark palette (RT 8.1 and Windows 10 1703 have no dark mode to ask for), slightly
++ * bigger buttons, icons, menus and scroll bars for touch, the toolbar glyphs in a light shade of the colour, and the
++ * program icon and the background cone in the colour (VlcRT-icons.dll next to vlc.exe, made by branding\
++ * make-icon-sets.py). VLC classic is VLC's own look and the orange cone; it is also what VLC RT falls back to
++ * when VlcRT-icons.dll is missing or will not load.
++ * In the copy Setup installed (HKCU\Software\VLC RT\Path = this folder) the shortcuts, taskbar pins, the "Open with"
++ * types VLCRT.<ext>, the Default Programs icon and the uninstall entry follow the colour (as Notepad++ RT does).
++ * Test switch: VLCRT_OLD_DARKMODE=1 keeps the window frames light, as on RT (the server's Windows has dark frames).
++ *****************************************************************************/
++#ifndef VLC_QT_VLCRT_LOOK_HPP_
++#define VLC_QT_VLCRT_LOOK_HPP_
++
++#include "qt.hpp"
++#include <QByteArray>
++#include <QColor>
++#include <QIcon>
++#include <QPalette>
++#include <QPixmap>
++#include <QString>
++
++class QApplication;
++
++namespace VlcRt
++{
++    enum { Colours = 8, Classic = 8 };
++
++    /* reads qt-rt-look (or Setup's choice) once, before anything asks for the look */
++    void init( intf_thread_t * );
++    /* 0-7 an RT colour, 8 VLC classic */
++    int look();
++    bool isRt();
++    /* the name of a look, for the preferences */
++    QString name( int look );
++    /* at start: the style, palette and window icon of an RT look; the Setup install's icons for every look */
++    void apply( QApplication &app );
++    /* the RT palette of colour c */
++    QPalette palette( int c );
++    /* a toolbar icon: VLC's grey glyphs (#747474) and orange (#ff950d) in the look's shades; classic: as it is */
++    QIcon toolbarIcon( const QString &svg );
++    /* the same recolouring for code that renders an svg itself (empty: use the file as it is) */
++    QByteArray recolouredSvg( const QString &svg );
++    /* the look's accent colour (RT looks) */
++    QColor accent();
++    /* the cone in the look's colour at size px (null for VLC classic or without VlcRT-icons.dll) */
++    QPixmap cone( int px );
++    /* a size for touch: an RT look makes controls a little bigger */
++    int touch( int px );
++    /* the preferences changed the look: remember it for Setup (its update keeps it) */
++    void saveLook( intf_thread_t *, int look );
++}
++
++#endif
+diff --git a/modules/gui/qt/util/vlcrt_tones.h b/modules/gui/qt/util/vlcrt_tones.h
+new file mode 100644
+index 0000000..e404c3b
+--- /dev/null
++++ b/modules/gui/qt/util/vlcrt_tones.h
+@@ -0,0 +1,26 @@
++/* vlcrt_tones.h - made by vlc-rt branding/make-tones.py (do not edit by hand)
++ * VLC RT: the RT colour palettes (7-Zip RT / Notepad++ RT / Kodi RT), 0xRRGGBB. Index = the RT colour
++ * (qt-rt-look 0..7); 8 = VLC classic (VLC's own look, no palette here). */
++#ifndef VLCRT_TONES_H
++#define VLCRT_TONES_H
++
++struct VlcRtTone
++{
++    const char *name;
++    unsigned accent, window, list, control, header, border, text, texthead, textdim, select, selectdim, buttonoff, glyph;
++};
++
++enum { VLCRT_TONES = 8, VLCRT_CLASSIC = 8 };
++
++static const struct VlcRtTone vlcrt_tones[VLCRT_TONES] = {
++    { "Purple (Kodi RT)", 0xa24bff, 0x1a0b33, 0x12051f, 0x2a1150, 0x1d0840, 0x4a1388, 0xeee6fa, 0xe3cfff, 0x8f7aad, 0x6b3aa8, 0x3d2363, 0x221040, 0xd9ccf2 },
++    { "Blue", 0x3d8bff, 0x0b1b33, 0x05101f, 0x112a50, 0x081e40, 0x134288, 0xe6eefa, 0xcfe2ff, 0x7a8ead, 0x3a66a8, 0x233d63, 0x102340, 0xc4d3e9 },
++    { "Teal", 0x25dac9, 0x112d2b, 0x091b1a, 0x1a4743, 0x103834, 0x24776f, 0xe9f7f6, 0xd6f8f5, 0x81a5a2, 0x4a9891, 0x2c5a56, 0x173936, 0xc9e3e1 },
++    { "Green", 0x3ccf6e, 0x132b1b, 0x0a1a10, 0x1d432a, 0x13351f, 0x2a7142, 0xeaf6ee, 0xd9f6e2, 0x84a38e, 0x509266, 0x30563d, 0x1a3723, 0xcbe1d3 },
++    { "Orange", 0xff8a2b, 0x331d0b, 0x1f1105, 0x502d11, 0x402108, 0x884713, 0xfaefe6, 0xffe5cf, 0xad917a, 0xa86b3a, 0x634023, 0x402610, 0xe9d4c4 },
++    { "Red", 0xff4d5e, 0x330b0f, 0x1f0508, 0x501117, 0x40080d, 0x88131e, 0xfae6e8, 0xffcfd4, 0xad7a7f, 0xa83a44, 0x632329, 0x401015, 0xe9c4c7 },
++    { "Pink", 0xff5fb7, 0x330b21, 0x1f0513, 0x501134, 0x400827, 0x881353, 0xfae6f1, 0xffcfe9, 0xad7a96, 0xa83a76, 0x632346, 0x40102a, 0xe9c4d8 },
++    { "Gray", 0x9aa0a6, 0x1e1f20, 0x111213, 0x2e3032, 0x222426, 0x4a4e51, 0xeff0f1, 0xe6e7e9, 0x929395, 0x6d7174, 0x414345, 0x27282a, 0xd5d6d7 },
++};
++
++#endif

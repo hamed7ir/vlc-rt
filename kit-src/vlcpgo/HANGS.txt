@@ -1,0 +1,32 @@
+vlc pgo kit: every FFmpeg test sample played alone on the server (12-02 17:45, x86 normal build, kitrun 20 s,
+--run-time=2, -V dummy -A dummy, 4 at a time): 448 samples, 445 clean exits.
+
+left out of the playlists (assemble_pgo.py "hang"):
+- fate/mov/frag-recording-negative-cts.mov: timeout after 20 s with 20 s of cpu. vlc 3.0.24's mp4 demuxer spins
+  after "found an invalid sized 0 box mdat @5948" / "Fragment sequence discontinuity detected 1 != 0". demux
+  logic, so every target. in the dry run's fate-07 list it held the whole list until kitrun's limit.
+
+kept (x86 only):
+- fate/ogg/bear.ogv, fate/ogg/empty_theora_packets.ogv: exit 0xC0000005 now and then (1 run in 3). caught with
+  F:\cr\dbgrun x86: "read at 0xFFFFFFFF" at libvlc.dll+0x1F310E8 = libtheora oc_state_init+0xb8 (map file of
+  an identical relink), the instruction is movaps %xmm0,(%esi): an aligned SSE store into the decoder state.
+  cause: libtheora 1.1.1 marks dequant_table_data OC_ALIGN16 when OC_X86_ASM is on, so clang treats the whole
+  th_dec_ctx as 16-byte aligned, but th_decode_alloc takes it from _ogg_malloc = malloc, 8-byte aligned on
+  32-bit windows. a #GP from a misaligned movaps shows up as an access violation at 0xFFFFFFFF.
+  arm32: no OC_X86_ASM, OC_ALIGN16 is empty; the decoder's :128 NEON loads (state.o, 5) all read adr constant
+  pools; no 16-byte alignment in the sources. so the device build is not affected and the samples stay in.
+  x86 server builds: fix in the theora contrib rules (VLCRT: --disable-asm on x86 too, like x86_64 upstream).
+
+the dry run's own steps (12-02 17:29-17:59, x86, 900 s list limit then): fate-07 timeout (the .mov above),
+fate-08 and fate-09 crashed at their theora .ogv (bear.ogv, vp3/offset_test.ogv: same address, dbgrun),
+enc-theora crashed (th_encode_alloc, the same x86 alignment bug), visual-goom crashed at once: goom2
+zoom_filter_mmx (x86 MMX inline asm, reads its data via %ebp while vlc builds with -fomit-frame-pointer; arm32
+uses goom's plain C). x86 server builds: goom contrib without mmx too. enc-audio-mp3 found no encoder: the
+official build's ffmpeg has lame (vlc contrib ffmpeg --enable-libmp3lame with BUILD_ENCODERS), ffmpeg-rt has
+not -> replaced by speex and ac-3 steps; lame for the final build = follow-up. everything else exit 0: 3 main
+lists, subtitles (30), x264, x265, vp8, mpeg-2, flac, opus, deinterlace, adjust, equalizer, spectrum,
+binaural, speed, lua dumpmeta, https.
+
+slowest clean samples (ms): MR2_TANDBERG_E.264 14781, als_01_2ch48k16b.mp4 12797, sp1_bt_a.h264 12609,
+subtitle_zlib.mks 12203, MR5_TANDBERG_C.264 10563, MR4_TANDBERG_C.264 10547 (raw h264 without timestamps:
+--run-time counts stream time, these play past it at their own pace; fine under the 400 s list limit).

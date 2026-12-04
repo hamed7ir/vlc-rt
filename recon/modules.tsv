@@ -1,0 +1,621 @@
+makefile	plugin	how	conditions	nsrc	deps
+modules/access/Makefile.am	access_alsa	cond	HAVE_ALSA	1	$(ALSA_LIBS) $(ALSA_CFLAGS)
+modules/access/Makefile.am	access_concat	cond	-	1	
+modules/access/Makefile.am	access_imem	cond	-	1	
+modules/access/Makefile.am	access_jack	cond	HAVE_JACK	1	$(JACK_LIBS) $(JACK_CFLAGS)
+modules/access/Makefile.am	access_mms	cond	-	11	$(SOCKET_LIBS)
+modules/access/Makefile.am	access_mtp	ltlib	-	1	$(MTP_LIBS) $(MTP_CFLAGS)
+modules/access/Makefile.am	access_mtp	extra	-	1	$(MTP_LIBS) $(MTP_CFLAGS)
+modules/access/Makefile.am	access_oss	cond	HAVE_OSS	1	$(OSS_LIBS)
+modules/access/Makefile.am	access_realrtsp	ltlib	-	10	$(SOCKET_LIBS)
+modules/access/Makefile.am	access_realrtsp	extra	-	10	$(SOCKET_LIBS)
+modules/access/Makefile.am	access_srt	ltlib	-	4	$(SRT_LIBS) $(SRT_CFLAGS) $(SRT_CPPFLAGS)
+modules/access/Makefile.am	access_srt	extra	-	4	$(SRT_LIBS) $(SRT_CFLAGS) $(SRT_CPPFLAGS)
+modules/access/Makefile.am	access_wasapi	cond	HAVE_WASAPI&!HAVE_WINSTORE	1	$(LIBCOM) -lksuser
+modules/access/Makefile.am	attachment	cond	-	1	
+modules/access/Makefile.am	avaudiocapture	cond	HAVE_AVFOUNDATION	1	
+modules/access/Makefile.am	avcapture	cond	HAVE_AVFOUNDATION	1	
+modules/access/Makefile.am	avio	cond	HAVE_AVFORMAT&!MERGE_FFMPEG	2	$(AVFORMAT_LIBS) $(AVUTIL_LIBS) $(AVFORMAT_CFLAGS) $(AVUTIL_CFLAGS) $(SYMBOLIC_LDFLAGS)
+modules/access/Makefile.am	cdda	extra	-	9	$(LIBCDDB_LIBS) -liconv $(GCRYPT_LIBS) $(LIBCDDB_CFLAGS) $(GCRYPT_CFLAGS)
+modules/access/Makefile.am	cdda	ltlib	-	9	$(LIBCDDB_LIBS) -liconv $(GCRYPT_LIBS) $(LIBCDDB_CFLAGS) $(GCRYPT_CFLAGS)
+modules/access/Makefile.am	dc1394	ltlib	-	1	$(DC1394_LIBS) $(DC1394_CFLAGS)
+modules/access/Makefile.am	dc1394	extra	-	1	$(DC1394_LIBS) $(DC1394_CFLAGS)
+modules/access/Makefile.am	dcp	cond	HAVE_ASDCP&HAVE_GCRYPT	4	$(AM_LIBADD) $(ASDCP_LIBS) $(GCRYPT_LIBS) $(ASDCP_CFLAGS) $(GCRYPT_CFLAGS)
+modules/access/Makefile.am	decklink	cond	HAVE_DECKLINK	3	$(LIBS_decklink) -lpthread $(CPPFLAGS_decklink)
+modules/access/Makefile.am	dshow	cond	HAVE_WIN32_DESKTOP	7	$(LIBCOM) -loleaut32 -luuid -lstrmiids -lksuser
+modules/access/Makefile.am	dsm	ltlib	-	3	$(DSM_LIBS) $(DSM_CFLAGS)
+modules/access/Makefile.am	dsm	extra	-	3	$(DSM_LIBS) $(DSM_CFLAGS)
+modules/access/Makefile.am	dtv	cond	HAVE_LINUX_DVB	6	-lstdc++
+modules/access/Makefile.am	dtv	cond	HAVE_WIN32_DESKTOP	6	-lstdc++
+modules/access/Makefile.am	dv1394	ltlib	-	1	$(DV1394_LIBS) $(DV1394_CFLAGS)
+modules/access/Makefile.am	dv1394	extra	-	1	$(DV1394_LIBS) $(DV1394_CFLAGS)
+modules/access/Makefile.am	dvb	cond	HAVE_LINUX_DVB&HAVE_DVBPSI	8	$(DVBPSI_LIBS) $(DVBPSI_CFLAGS)
+modules/access/Makefile.am	dvdnav	ltlib	-	4	$(DVDNAV_LIBS) $(DVDNAV_CFLAGS)
+modules/access/Makefile.am	dvdnav	extra	-	4	$(DVDNAV_LIBS) $(DVDNAV_CFLAGS)
+modules/access/Makefile.am	dvdread	ltlib	-	6	$(DVDREAD_LIBS) $(DVDREAD_CFLAGS)
+modules/access/Makefile.am	dvdread	extra	-	6	$(DVDREAD_LIBS) $(DVDREAD_CFLAGS)
+modules/access/Makefile.am	filesystem	cond	-	4	-lshlwapi
+modules/access/Makefile.am	ftp	cond	-	1	$(SOCKET_LIBS)
+modules/access/Makefile.am	http	cond	-	1	$(SOCKET_LIBS)
+modules/access/Makefile.am	idummy	cond	-	1	
+modules/access/Makefile.am	imem	cond	-	1	
+modules/access/Makefile.am	libbluray	ltlib	-	2	$(BLURAY_LIBS) $(BLURAY_CFLAGS)
+modules/access/Makefile.am	libbluray	extra	-	2	$(BLURAY_LIBS) $(BLURAY_CFLAGS)
+modules/access/Makefile.am	linsys_hdsdi	ltlib	-	3	
+modules/access/Makefile.am	linsys_hdsdi	extra	-	3	
+modules/access/Makefile.am	linsys_sdi	ltlib	-	2	$(LINSYS_SDI_LIBS) $(LINSYS_SDI_CFLAGS)
+modules/access/Makefile.am	linsys_sdi	extra	-	2	$(LINSYS_SDI_LIBS) $(LINSYS_SDI_CFLAGS)
+modules/access/Makefile.am	live555	ltlib	-	6	$(LIBS_live555) $(SOCKET_LIBS) $(CXXFLAGS_live555) $(LDFLAGS_live555)
+modules/access/Makefile.am	live555	extra	-	6	$(LIBS_live555) $(SOCKET_LIBS) $(CXXFLAGS_live555) $(LDFLAGS_live555)
+modules/access/Makefile.am	nfs	ltlib	-	1	$(NFS_LIBS) $(SOCKET_LIBS) $(NFS_CFLAGS)
+modules/access/Makefile.am	nfs	extra	-	1	$(NFS_LIBS) $(SOCKET_LIBS) $(NFS_CFLAGS)
+modules/access/Makefile.am	pulsesrc	cond	HAVE_PULSE	1	$(PULSE_LIBS) $(PULSE_CFLAGS)
+modules/access/Makefile.am	rdp	ltlib	-	1	$(FREERDP_LIBS) $(FREERDP_CFLAGS)
+modules/access/Makefile.am	rdp	extra	-	1	$(FREERDP_LIBS) $(FREERDP_CFLAGS)
+modules/access/Makefile.am	rist	ltlib	-	2	$(LIBRIST_LIBS) $(SOCKET_LIBS) $(LIBRIST_CFLAGS)
+modules/access/Makefile.am	rist	extra	-	2	$(LIBRIST_LIBS) $(SOCKET_LIBS) $(LIBRIST_CFLAGS)
+modules/access/Makefile.am	satip	cond	-	1	$(SOCKET_LIBS)
+modules/access/Makefile.am	screen	cond	HAVE_WIN32_DESKTOP	4	-lgdi32
+modules/access/Makefile.am	screen	cond	HAVE_MAC_SCREEN	4	-lgdi32
+modules/access/Makefile.am	sdp	cond	-	1	
+modules/access/Makefile.am	sftp	ltlib	-	1	$(SFTP_LIBS) $(SFTP_CFLAGS)
+modules/access/Makefile.am	sftp	extra	-	1	$(SFTP_LIBS) $(SFTP_CFLAGS)
+modules/access/Makefile.am	shm	cond	-	1	
+modules/access/Makefile.am	smb	ltlib	-	2	$(SMBCLIENT_LIBS) -lmpr -lnetapi32 $(SMBCLIENT_CFLAGS)
+modules/access/Makefile.am	smb	extra	-	2	$(SMBCLIENT_LIBS) -lmpr -lnetapi32 $(SMBCLIENT_CFLAGS)
+modules/access/Makefile.am	smb2	ltlib	-	1	$(SMB2_LIBS) $(SOCKET_LIBS) $(DSM_LIBS) $(SMB2_CFLAGS) $(DSM_CFLAGS)
+modules/access/Makefile.am	smb2	extra	-	1	$(SMB2_LIBS) $(SOCKET_LIBS) $(DSM_LIBS) $(SMB2_CFLAGS) $(DSM_CFLAGS)
+modules/access/Makefile.am	tcp	cond	-	1	$(SOCKET_LIBS)
+modules/access/Makefile.am	timecode	cond	-	1	
+modules/access/Makefile.am	udp	cond	-	1	$(SOCKET_LIBS)
+modules/access/Makefile.am	v4l2	cond	HAVE_V4L2	12	$(ZVBI_LIBS) $(ZVBI_CFLAGS)
+modules/access/Makefile.am	vcd	extra	-	4	-liconv
+modules/access/Makefile.am	vcd	ltlib	-	4	-liconv
+modules/access/Makefile.am	vdr	cond	-	1	
+modules/access/Makefile.am	vnc	ltlib	-	1	$(VNC_LIBS) $(VNC_CFLAGS)
+modules/access/Makefile.am	vnc	extra	-	1	$(VNC_LIBS) $(VNC_CFLAGS)
+modules/access/Makefile.am	xcb_screen	cond	HAVE_XCB	1	$(XCB_LIBS) $(XCB_COMPOSITE_LIBS) $(XCB_SHM_LIBS) $(XCB_CFLAGS) $(XCB_COMPOSITE_CFLAGS) $(XCB_SHM_CFLAGS)
+modules/access/http/Makefile.am	https	cond	-	1	
+modules/access/rtp/Makefile.am	rtp	cond	-	5	$(SOCKET_LIBS) $(GCRYPT_LIBS) $(GCRYPT_CFLAGS)
+modules/access_output/Makefile.am	access_output_dummy	cond	-	1	
+modules/access_output/Makefile.am	access_output_file	cond	-	1	
+modules/access_output/Makefile.am	access_output_http	cond	-	1	
+modules/access_output/Makefile.am	access_output_livehttp	cond	HAVE_GCRYPT	1	$(GCRYPT_LIBS) $(GCRYPT_CFLAGS)
+modules/access_output/Makefile.am	access_output_rist	ltlib	-	2	$(LIBRIST_LIBS) $(SOCKET_LIBS) $(LIBRIST_CFLAGS)
+modules/access_output/Makefile.am	access_output_rist	extra	-	2	$(LIBRIST_LIBS) $(SOCKET_LIBS) $(LIBRIST_CFLAGS)
+modules/access_output/Makefile.am	access_output_shout	ltlib	-	1	$(SHOUT_LIBS) $(SOCKET_LIBS) $(SHOUT_CFLAGS)
+modules/access_output/Makefile.am	access_output_shout	extra	-	1	$(SHOUT_LIBS) $(SOCKET_LIBS) $(SHOUT_CFLAGS)
+modules/access_output/Makefile.am	access_output_srt	ltlib	-	4	$(SRT_LIBS) $(SRT_CFLAGS) $(SRT_CPPFLAGS)
+modules/access_output/Makefile.am	access_output_srt	extra	-	4	$(SRT_LIBS) $(SRT_CFLAGS) $(SRT_CPPFLAGS)
+modules/access_output/Makefile.am	access_output_udp	cond	-	1	$(SOCKET_LIBS)
+modules/arm_neon/Makefile.am	chroma_yuv_neon	cond	HAVE_NEON	6	
+modules/arm_neon/Makefile.am	volume_neon	cond	HAVE_NEON	2	
+modules/arm_neon/Makefile.am	yuv_rgb_neon	cond	HAVE_NEON	5	
+modules/audio_filter/Makefile.am	audio_format	cond	-	1	
+modules/audio_filter/Makefile.am	audiobargraph_a	cond	-	1	
+modules/audio_filter/Makefile.am	bandlimited_resampler	extra	-	2	
+modules/audio_filter/Makefile.am	chorus_flanger	cond	-	1	
+modules/audio_filter/Makefile.am	compressor	cond	-	1	
+modules/audio_filter/Makefile.am	dolby_surround_decoder	cond	-	1	
+modules/audio_filter/Makefile.am	equalizer	cond	-	2	
+modules/audio_filter/Makefile.am	gain	cond	-	1	
+modules/audio_filter/Makefile.am	headphone_channel_mixer	cond	-	1	
+modules/audio_filter/Makefile.am	karaoke	cond	-	1	
+modules/audio_filter/Makefile.am	mono	cond	-	1	
+modules/audio_filter/Makefile.am	normvol	cond	-	1	
+modules/audio_filter/Makefile.am	param_eq	cond	-	1	
+modules/audio_filter/Makefile.am	remap	cond	-	1	
+modules/audio_filter/Makefile.am	samplerate	ltlib	-	1	$(SAMPLERATE_LIBS) $(SAMPLERATE_CFLAGS)
+modules/audio_filter/Makefile.am	samplerate	extra	-	1	$(SAMPLERATE_LIBS) $(SAMPLERATE_CFLAGS)
+modules/audio_filter/Makefile.am	scaletempo	cond	-	1	
+modules/audio_filter/Makefile.am	scaletempo_pitch	cond	-	1	$(libscaletempo_plugin_la_LIBADD)
+modules/audio_filter/Makefile.am	simple_channel_mixer	cond	-	2	
+modules/audio_filter/Makefile.am	soxr	ltlib	-	1	$(SOXR_LIBS) $(SOXR_CFLAGS)
+modules/audio_filter/Makefile.am	soxr	extra	-	1	$(SOXR_LIBS) $(SOXR_CFLAGS)
+modules/audio_filter/Makefile.am	spatialaudio	extra	-	1	$(SPATIALAUDIO_LIBS) $(SPATIALAUDIO_CFLAGS)
+modules/audio_filter/Makefile.am	spatialaudio	ltlib	-	1	$(SPATIALAUDIO_LIBS) $(SPATIALAUDIO_CFLAGS)
+modules/audio_filter/Makefile.am	spatializer	cond	-	10	
+modules/audio_filter/Makefile.am	speex_resampler	cond	HAVE_SPEEXDSP	1	$(SPEEXDSP_LIBS) $(SPEEXDSP_CFLAGS)
+modules/audio_filter/Makefile.am	stereo_widen	cond	-	1	
+modules/audio_filter/Makefile.am	tospdif	cond	-	4	
+modules/audio_filter/Makefile.am	trivial_channel_mixer	cond	-	1	
+modules/audio_filter/Makefile.am	ugly_resampler	cond	-	1	
+modules/audio_mixer/Makefile.am	float_mixer	cond	-	1	
+modules/audio_mixer/Makefile.am	integer_mixer	cond	-	1	
+modules/audio_output/Makefile.am	adummy	cond	-	1	
+modules/audio_output/Makefile.am	afile	cond	-	1	
+modules/audio_output/Makefile.am	alsa	cond	HAVE_ALSA	2	$(ALSA_LIBS) $(ALSA_CFLAGS)
+modules/audio_output/Makefile.am	amem	cond	-	1	
+modules/audio_output/Makefile.am	android_audiotrack	cond	HAVE_ANDROID	3	
+modules/audio_output/Makefile.am	audiounit_ios	cond	HAVE_IOS	3	
+modules/audio_output/Makefile.am	audiounit_ios	cond	HAVE_TVOS	3	
+modules/audio_output/Makefile.am	auhal	cond	HAVE_OSX	3	
+modules/audio_output/Makefile.am	directsound	cond	HAVE_WIN32_DESKTOP	2	-ldsound $(LIBCOM)
+modules/audio_output/Makefile.am	jack	cond	HAVE_JACK	2	$(JACK_LIBS) $(JACK_CFLAGS)
+modules/audio_output/Makefile.am	kai	cond	HAVE_KAI	1	$(KAI_LIBS)
+modules/audio_output/Makefile.am	mmdevice	cond	HAVE_WASAPI&!HAVE_WINSTORE	2	$(LIBCOM)
+modules/audio_output/Makefile.am	opensles_android	cond	HAVE_ANDROID	1	
+modules/audio_output/Makefile.am	oss	cond	HAVE_OSS	2	$(OSS_LIBS)
+modules/audio_output/Makefile.am	pulse	cond	HAVE_PULSE	1	$(PULSE_LIBS) $(PULSE_CFLAGS)
+modules/audio_output/Makefile.am	sndio	cond	HAVE_SNDIO	1	-lsndio
+modules/audio_output/Makefile.am	tizen_audio	extra	-	1	
+modules/audio_output/Makefile.am	tizen_audio	ltlib	-	1	
+modules/audio_output/Makefile.am	wasapi	cond	HAVE_WASAPI	1	$(LIBCOM) -lksuser
+modules/audio_output/Makefile.am	waveout	cond	HAVE_WIN32_DESKTOP	2	-lwinmm
+modules/audio_output/Makefile.am	winstore	cond	HAVE_WASAPI&HAVE_WINSTORE	2	$(LIBCOM) -lmmdevapi
+modules/codec/Makefile.am	a52	extra	-	1	$(LIBS_a52) $(CPPFLAGS_a52)
+modules/codec/Makefile.am	a52	ltlib	-	1	$(LIBS_a52) $(CPPFLAGS_a52)
+modules/codec/Makefile.am	adpcm	cond	-	1	
+modules/codec/Makefile.am	aes3	cond	-	1	
+modules/codec/Makefile.am	aom	extra	-	2	$(AOM_LIBS) $(AOM_CFLAGS) $(CPPFLAGS_aom)
+modules/codec/Makefile.am	aom	ltlib	-	2	$(AOM_LIBS) $(AOM_CFLAGS) $(CPPFLAGS_aom)
+modules/codec/Makefile.am	araw	cond	-	1	
+modules/codec/Makefile.am	aribsub	extra	-	2	$(ARIBB24_LIBS) $(ARIBB24_CFLAGS)
+modules/codec/Makefile.am	aribsub	ltlib	-	2	$(ARIBB24_LIBS) $(ARIBB24_CFLAGS)
+modules/codec/Makefile.am	audiotoolboxmidi	extra	-	1	
+modules/codec/Makefile.am	audiotoolboxmidi	ltlib	-	1	
+modules/codec/Makefile.am	avcodec	cond	HAVE_AVCODEC	15	$(AVCODEC_LIBS) $(AVFORMAT_LIBS) $(AVUTIL_LIBS) $(AVCODEC_CFLAGS) $(AVFORMAT_CFLAGS) $(AVUTIL_CFLAGS) $(SYMBOLIC_LDFLAGS)
+modules/codec/Makefile.am	bpg	extra	-	1	-lbpg
+modules/codec/Makefile.am	bpg	ltlib	-	1	-lbpg
+modules/codec/Makefile.am	cc	cond	-	5	
+modules/codec/Makefile.am	cdg	cond	-	1	
+modules/codec/Makefile.am	crystalhd	extra	-	3	$(LIBS_crystalhd)
+modules/codec/Makefile.am	crystalhd	ltlib	-	3	$(LIBS_crystalhd)
+modules/codec/Makefile.am	cvdsub	cond	-	1	
+modules/codec/Makefile.am	d3d11va	cond	HAVE_AVCODEC_D3D11VA	11	$(LIBCOM) -luuid -ld3d11
+modules/codec/Makefile.am	daala	extra	-	1	$(DAALA_LIBS) $(DAALA_CFLAGS)
+modules/codec/Makefile.am	daala	ltlib	-	1	$(DAALA_LIBS) $(DAALA_CFLAGS)
+modules/codec/Makefile.am	dav1d	extra	-	1	$(DAV1D_LIBS) $(DAV1D_CFLAGS)
+modules/codec/Makefile.am	dav1d	ltlib	-	1	$(DAV1D_LIBS) $(DAV1D_CFLAGS)
+modules/codec/Makefile.am	dca	extra	-	1	$(DCA_LIBS) $(DCA_CFLAGS)
+modules/codec/Makefile.am	dca	ltlib	-	1	$(DCA_LIBS) $(DCA_CFLAGS)
+modules/codec/Makefile.am	ddummy	cond	-	1	
+modules/codec/Makefile.am	dmo	cond	HAVE_WIN32	3	$(LIBCOM) -luuid
+modules/codec/Makefile.am	dvbsub	cond	-	1	
+modules/codec/Makefile.am	dxva2	cond	HAVE_AVCODEC_DXVA2	11	$(LIBCOM) -lshlwapi -luuid
+modules/codec/Makefile.am	edummy	cond	ENABLE_SOUT	1	
+modules/codec/Makefile.am	faad	extra	-	2	$(LIBS_faad) $(CPPFLAGS_faad)
+modules/codec/Makefile.am	faad	ltlib	-	2	$(LIBS_faad) $(CPPFLAGS_faad)
+modules/codec/Makefile.am	fdkaac	extra	-	1	$(FDKAAC_LIBS) $(FDKAAC_CFLAGS)
+modules/codec/Makefile.am	fdkaac	ltlib	-	1	$(FDKAAC_LIBS) $(FDKAAC_CFLAGS)
+modules/codec/Makefile.am	flac	extra	-	1	$(FLAC_LIBS) $(FLAC_CFLAGS)
+modules/codec/Makefile.am	flac	ltlib	-	1	$(FLAC_LIBS) $(FLAC_CFLAGS)
+modules/codec/Makefile.am	fluidsynth	extra	-	1	$(LIBS_fluidsynth) $(CFLAGS_fluidsynth)
+modules/codec/Makefile.am	fluidsynth	ltlib	-	1	$(LIBS_fluidsynth) $(CFLAGS_fluidsynth)
+modules/codec/Makefile.am	g711	cond	-	1	
+modules/codec/Makefile.am	gstdecode	cond	HAVE_GST_DECODE	8	$(GST_VIDEO_LIBS) $(GST_APP_LIBS) $(GST_VIDEO_CFLAGS) $(GST_APP_CFLAGS)
+modules/codec/Makefile.am	iomx	cond	HAVE_ANDROID	1	$(libomxil_plugin_la_LIBADD) $(libomxil_plugin_la_CPPFLAGS)
+modules/codec/Makefile.am	jpeg	extra	-	1	-ljpeg
+modules/codec/Makefile.am	jpeg	ltlib	-	1	-ljpeg
+modules/codec/Makefile.am	kate	extra	-	1	$(TIGER_LIBS) $(KATE_LIBS) $(TIGER_CFLAGS) $(KATE_CFLAGS)
+modules/codec/Makefile.am	kate	ltlib	-	1	$(TIGER_LIBS) $(KATE_LIBS) $(TIGER_CFLAGS) $(KATE_CFLAGS)
+modules/codec/Makefile.am	libass	extra	-	1	$(LIBASS_LIBS) $(LIBS_libass) $(LIBS_freetype) $(FREETYPE_LIBS) -ldwrite $(LIBASS_CFLAGS) $(CPPFLAGS_libass)
+modules/codec/Makefile.am	libass	ltlib	-	1	$(LIBASS_LIBS) $(LIBS_libass) $(LIBS_freetype) $(FREETYPE_LIBS) -ldwrite $(LIBASS_CFLAGS) $(CPPFLAGS_libass)
+modules/codec/Makefile.am	libmpeg2	extra	-	3	$(LIBS_libmpeg2) $(CFLAGS_libmpeg2)
+modules/codec/Makefile.am	libmpeg2	ltlib	-	3	$(LIBS_libmpeg2) $(CFLAGS_libmpeg2)
+modules/codec/Makefile.am	lpcm	cond	-	1	
+modules/codec/Makefile.am	mad	cond	HAVE_MAD	1	$(AM_LIBADD) $(MAD_LIBS) $(MAD_CFLAGS)
+modules/codec/Makefile.am	mediacodec	cond	HAVE_ANDROID	16	
+modules/codec/Makefile.am	mft	cond	HAVE_WIN32	3	$(LIBCOM) -luuid -lmfuuid -lmfplat
+modules/codec/Makefile.am	mpg123	extra	-	1	$(MPG123_LIBS) $(MPG123_CFLAGS)
+modules/codec/Makefile.am	mpg123	ltlib	-	1	$(MPG123_LIBS) $(MPG123_CFLAGS)
+modules/codec/Makefile.am	oggspots	extra	-	1	$(OGGSPOTS_LIBS) $(OGGSPOTS_CFLAGS)
+modules/codec/Makefile.am	oggspots	ltlib	-	1	$(OGGSPOTS_LIBS) $(OGGSPOTS_CFLAGS)
+modules/codec/Makefile.am	omxil	ltlib	-	15	$(CFLAGS_omxil)
+modules/codec/Makefile.am	omxil	extra	-	15	$(CFLAGS_omxil)
+modules/codec/Makefile.am	omxil_vout	ltlib	-	4	$(CFLAGS_omxil_vout)
+modules/codec/Makefile.am	omxil_vout	extra	-	4	$(CFLAGS_omxil_vout)
+modules/codec/Makefile.am	openapv	extra	-	1	$(LIBS_openapv) $(CFLAGS_openapv)
+modules/codec/Makefile.am	openapv	ltlib	-	1	$(LIBS_openapv) $(CFLAGS_openapv)
+modules/codec/Makefile.am	opus	extra	-	3	$(OPUS_LIBS) $(OPUS_CFLAGS)
+modules/codec/Makefile.am	opus	ltlib	-	3	$(OPUS_LIBS) $(OPUS_CFLAGS)
+modules/codec/Makefile.am	png	extra	-	1	-lpng -lz
+modules/codec/Makefile.am	png	ltlib	-	1	-lpng -lz
+modules/codec/Makefile.am	qsv	extra	-	1	$(VPL_LIBS) $(VPL_CFLAGS)
+modules/codec/Makefile.am	qsv	ltlib	-	1	$(VPL_LIBS) $(VPL_CFLAGS)
+modules/codec/Makefile.am	rawvideo	cond	-	1	
+modules/codec/Makefile.am	rtpvideo	cond	ENABLE_SOUT	1	
+modules/codec/Makefile.am	scte18	cond	-	4	
+modules/codec/Makefile.am	scte27	cond	-	1	
+modules/codec/Makefile.am	sdl_image	extra	-	1	$(SDL_IMAGE_LIBS) $(SDL_IMAGE_CFLAGS)
+modules/codec/Makefile.am	sdl_image	ltlib	-	1	$(SDL_IMAGE_LIBS) $(SDL_IMAGE_CFLAGS)
+modules/codec/Makefile.am	shine	extra	-	1	$(SHINE_CFLAGS) $(SHINE_LIBS)
+modules/codec/Makefile.am	shine	ltlib	-	1	$(SHINE_CFLAGS) $(SHINE_LIBS)
+modules/codec/Makefile.am	spdif	cond	-	1	
+modules/codec/Makefile.am	speex	extra	-	1	$(SPEEX_LIBS) $(SPEEX_CFLAGS)
+modules/codec/Makefile.am	speex	ltlib	-	1	$(SPEEX_LIBS) $(SPEEX_CFLAGS)
+modules/codec/Makefile.am	spudec	cond	-	3	
+modules/codec/Makefile.am	stl	cond	-	1	
+modules/codec/Makefile.am	subsdec	cond	-	2	
+modules/codec/Makefile.am	substx3g	cond	-	2	
+modules/codec/Makefile.am	subsusf	cond	-	1	
+modules/codec/Makefile.am	svcdsub	cond	-	1	
+modules/codec/Makefile.am	svgdec	extra	-	1	$(LIBS_svgdec) $(CFLAGS_svgdec) $(LDFLAGS_svg)
+modules/codec/Makefile.am	svgdec	ltlib	-	1	$(LIBS_svgdec) $(CFLAGS_svgdec) $(LDFLAGS_svg)
+modules/codec/Makefile.am	t140	cond	ENABLE_SOUT	1	
+modules/codec/Makefile.am	telx	extra	-	1	
+modules/codec/Makefile.am	telx	ltlib	-	1	
+modules/codec/Makefile.am	textst	cond	-	1	
+modules/codec/Makefile.am	theora	extra	-	1	$(THEORA_LIBS) $(THEORA_CFLAGS)
+modules/codec/Makefile.am	theora	ltlib	-	1	$(THEORA_LIBS) $(THEORA_CFLAGS)
+modules/codec/Makefile.am	tremor	extra	-	1	-lvorbisdec -logg
+modules/codec/Makefile.am	tremor	ltlib	-	1	-lvorbisdec -logg
+modules/codec/Makefile.am	ttml	cond	-	4	
+modules/codec/Makefile.am	twolame	extra	-	1	$(TWOLAME_LIBS) $(TWOLAME_CFLAGS)
+modules/codec/Makefile.am	twolame	ltlib	-	1	$(TWOLAME_LIBS) $(TWOLAME_CFLAGS)
+modules/codec/Makefile.am	uleaddvaudio	cond	-	1	
+modules/codec/Makefile.am	vaapi	cond	HAVE_AVCODEC_VAAPI	3	$(LIBVA_LIBS) $(AVCODEC_LIBS) $(AVCODEC_CFLAGS)
+modules/codec/Makefile.am	vaapi_drm	cond	HAVE_AVCODEC_VAAPI&HAVE_VAAPI_DRM	3	$(LIBVA_DRM_LIBS) $(AVCODEC_LIBS) $(LIBVA_DRM_CFLAGS) $(AVCODEC_CFLAGS)
+modules/codec/Makefile.am	videotoolbox	extra	-	15	
+modules/codec/Makefile.am	videotoolbox	ltlib	-	15	
+modules/codec/Makefile.am	vorbis	extra	-	1	$(VORBIS_LIBS) $(VORBIS_CFLAGS)
+modules/codec/Makefile.am	vorbis	ltlib	-	1	$(VORBIS_LIBS) $(VORBIS_CFLAGS)
+modules/codec/Makefile.am	vpx	extra	-	1	$(VPX_LIBS) $(VPX_CFLAGS) $(CPPFLAGS_vpx)
+modules/codec/Makefile.am	vpx	ltlib	-	1	$(VPX_LIBS) $(VPX_CFLAGS) $(CPPFLAGS_vpx)
+modules/codec/Makefile.am	webvtt	cond	-	12	
+modules/codec/Makefile.am	wma_fixed	extra	-	14	
+modules/codec/Makefile.am	wma_fixed	ltlib	-	14	
+modules/codec/Makefile.am	x262	extra	-	1	$(LIBS_x262) $(CFLAGS_x262) $(LDFLAGS_x262)
+modules/codec/Makefile.am	x262	ltlib	ENABLE_SOUT	1	$(LIBS_x262) $(CFLAGS_x262) $(LDFLAGS_x262)
+modules/codec/Makefile.am	x264	extra	-	1	$(LIBS_x264) $(CFLAGS_x264) $(CPPFLAGS_x264) $(LDFLAGS_x264)
+modules/codec/Makefile.am	x264	ltlib	ENABLE_SOUT	1	$(LIBS_x264) $(CFLAGS_x264) $(CPPFLAGS_x264) $(LDFLAGS_x264)
+modules/codec/Makefile.am	x26410b	extra	-	1	$(LIBS_x26410b) $(CFLAGS_x26410b) $(LDFLAGS_x26410b)
+modules/codec/Makefile.am	x26410b	ltlib	ENABLE_SOUT	1	$(LIBS_x26410b) $(CFLAGS_x26410b) $(LDFLAGS_x26410b)
+modules/codec/Makefile.am	x265	extra	-	1	$(LIBS_x265) $(CFLAGS_x265) $(LDFLAGS_x265)
+modules/codec/Makefile.am	x265	ltlib	ENABLE_SOUT	1	$(LIBS_x265) $(CFLAGS_x265) $(LDFLAGS_x265)
+modules/codec/Makefile.am	xwd	cond	HAVE_XCB	1	$(XPROTO_LIBS) $(XPROTO_CFLAGS)
+modules/codec/Makefile.am	zvbi	extra	-	1	$(ZVBI_LIBS) $(SOCKET_LIBS) $(ZVBI_CFLAGS) $(CFLAGS_zvbi)
+modules/codec/Makefile.am	zvbi	ltlib	-	1	$(ZVBI_LIBS) $(SOCKET_LIBS) $(ZVBI_CFLAGS) $(CFLAGS_zvbi)
+modules/control/Makefile.am	dbus	cond	HAVE_DBUS	9	$(DBUS_LIBS) $(DBUS_CFLAGS)
+modules/control/Makefile.am	dummy	cond	-	2	
+modules/control/Makefile.am	gestures	cond	-	1	
+modules/control/Makefile.am	hotkeys	cond	-	1	
+modules/control/Makefile.am	lirc	cond	HAVE_LIRC	1	-llirc_client
+modules/control/Makefile.am	motion	cond	!HAVE_WIN32	1	
+modules/control/Makefile.am	netsync	cond	-	1	$(SOCKET_LIBS)
+modules/control/Makefile.am	ntservice	cond	HAVE_WIN32_DESKTOP	1	
+modules/control/Makefile.am	oldrc	cond	-	2	$(SOCKET_LIBS)
+modules/control/Makefile.am	win_hotkeys	cond	HAVE_WIN32_DESKTOP	1	
+modules/control/Makefile.am	win_msg	cond	HAVE_WIN32_DESKTOP	1	
+modules/control/Makefile.am	xcb_hotkeys	cond	HAVE_XCB_KEYSYMS	1	$(XCB_KEYSYMS_LIBS) $(XCB_LIBS) $(XCB_KEYSYMS_CFLAGS) $(XCB_CFLAGS)
+modules/demux/Makefile.am	adaptive	cond	-	1	$(libvlc_adaptive_la_CXXFLAGS)
+modules/demux/Makefile.am	aiff	cond	-	1	
+modules/demux/Makefile.am	asf	cond	-	6	
+modules/demux/Makefile.am	au	cond	-	1	
+modules/demux/Makefile.am	avformat	cond	HAVE_AVFORMAT&!MERGE_FFMPEG	5	$(AVFORMAT_LIBS) $(AVUTIL_LIBS) -lz $(AVFORMAT_CFLAGS) $(AVUTIL_CFLAGS) $(SYMBOLIC_LDFLAGS)
+modules/demux/Makefile.am	avi	cond	-	3	
+modules/demux/Makefile.am	caf	cond	-	1	
+modules/demux/Makefile.am	demux_cdg	cond	-	1	
+modules/demux/Makefile.am	demux_stl	cond	-	1	
+modules/demux/Makefile.am	demuxdump	cond	-	1	
+modules/demux/Makefile.am	diracsys	cond	-	1	
+modules/demux/Makefile.am	directory_demux	cond	-	1	
+modules/demux/Makefile.am	dmxmus	cond	-	1	
+modules/demux/Makefile.am	es	cond	-	5	
+modules/demux/Makefile.am	flacsys	cond	-	2	
+modules/demux/Makefile.am	gme	extra	-	1	$(LIBS_gme)
+modules/demux/Makefile.am	gme	ltlib	-	1	$(LIBS_gme)
+modules/demux/Makefile.am	h26x	cond	-	3	
+modules/demux/Makefile.am	image	cond	-	2	
+modules/demux/Makefile.am	mjpeg	cond	-	2	
+modules/demux/Makefile.am	mkv	ltlib	-	31	$(LIBS_mkv) -lz $(CFLAGS_mkv)
+modules/demux/Makefile.am	mkv	extra	-	31	$(LIBS_mkv) -lz $(CFLAGS_mkv)
+modules/demux/Makefile.am	mod	extra	-	1	$(LIBS_mod) $(CFLAGS_mod)
+modules/demux/Makefile.am	mod	ltlib	-	1	$(LIBS_mod) $(CFLAGS_mod)
+modules/demux/Makefile.am	mp4	cond	-	16	-lz
+modules/demux/Makefile.am	mpc	extra	-	1	$(LIBS_mpc)
+modules/demux/Makefile.am	mpc	ltlib	-	1	$(LIBS_mpc)
+modules/demux/Makefile.am	mpgv	cond	-	1	
+modules/demux/Makefile.am	noseek	cond	-	1	
+modules/demux/Makefile.am	nsc	cond	-	1	
+modules/demux/Makefile.am	nsv	cond	-	1	
+modules/demux/Makefile.am	nuv	cond	-	1	
+modules/demux/Makefile.am	ogg	extra	-	6	$(LIBVORBIS_LIBS) $(OGG_LIBS) $(LIBVORBIS_CFLAGS) $(OGG_CFLAGS)
+modules/demux/Makefile.am	ogg	ltlib	-	6	$(LIBVORBIS_LIBS) $(OGG_LIBS) $(LIBVORBIS_CFLAGS) $(OGG_CFLAGS)
+modules/demux/Makefile.am	playlist	cond	-	17	
+modules/demux/Makefile.am	ps	cond	-	3	
+modules/demux/Makefile.am	pva	cond	-	1	
+modules/demux/Makefile.am	rawaud	cond	-	1	
+modules/demux/Makefile.am	rawdv	cond	-	2	
+modules/demux/Makefile.am	rawvid	cond	-	1	
+modules/demux/Makefile.am	real	cond	-	1	
+modules/demux/Makefile.am	sid	extra	-	1	$(LIBS_sid) $(CFLAGS_sid)
+modules/demux/Makefile.am	sid	ltlib	-	1	$(LIBS_sid) $(CFLAGS_sid)
+modules/demux/Makefile.am	smf	cond	-	1	
+modules/demux/Makefile.am	subtitle	cond	-	1	
+modules/demux/Makefile.am	ts	cond	HAVE_DVBPSI	52	$(DVBPSI_LIBS) $(SOCKET_LIBS) $(ARIBB24_LIBS) $(DVBPSI_CFLAGS) $(ARIBB24_CFLAGS)
+modules/demux/Makefile.am	tta	cond	-	1	
+modules/demux/Makefile.am	ty	cond	-	2	
+modules/demux/Makefile.am	vc1	cond	-	1	
+modules/demux/Makefile.am	vobsub	cond	-	5	
+modules/demux/Makefile.am	voc	cond	-	1	
+modules/demux/Makefile.am	wav	cond	-	2	
+modules/demux/Makefile.am	xa	cond	-	1	
+modules/gui/Makefile.am	minimal_macosx	extra	-	7	
+modules/gui/Makefile.am	minimal_macosx	ltlib	-	7	
+modules/gui/Makefile.am	ncurses	cond	HAVE_NCURSES	1	$(NCURSES_LIBS) $(NCURSES_CFLAGS)
+modules/gui/macosx/Makefile.am	macosx	cond	ENABLE_MACOSX_UI	203	
+modules/gui/qt/Makefile.am	qt	cond	ENABLE_QT	156	$(QT_LIBS) $(LIBS_qt) $(X_LIBS) $(X_PRE_LIBS) -lX11 $(QT5_X11_LIBS) $(LIBCOM) -lcomctl32 -luuid $(QT_GUI_PRIVATE_CFLAGS) $(QT_CFLAGS) $(CXXFLAGS_qt) $(QT5_X11_CFLAGS)
+modules/gui/skins2/Makefile.am	skins2	cond	BUILD_SKINS	242	$(LIBS_skins2) $(CPPFLAGS_skins2)
+modules/hw/d3d11/Makefile.am	direct3d11_filters	ltlib	-	11	-ld3d11
+modules/hw/d3d11/Makefile.am	direct3d11_filters	extra	-	11	-ld3d11
+modules/hw/d3d9/Makefile.am	direct3d9_filters	ltlib	HAVE_WIN32_DESKTOP	5	$(LIBCOM)
+modules/hw/d3d9/Makefile.am	direct3d9_filters	extra	HAVE_WIN32_DESKTOP	5	$(LIBCOM)
+modules/hw/mmal/Makefile.am	mmal_codec	cond	-	1	$(LIBS_mmal)
+modules/hw/mmal/Makefile.am	mmal_deinterlace	cond	-	2	$(LIBS_mmal)
+modules/hw/mmal/Makefile.am	mmal_vout	cond	-	3	$(LIBS_mmal) -lm
+modules/hw/vaapi/Makefile.am	vaapi_filters	cond	HAVE_VAAPI	5	$(AM_LIBADD) $(LIBVA_LIBS) $(LIBVA_CFLAGS)
+modules/hw/vdpau/Makefile.am	vdpau_adjust	cond	HAVE_VDPAU	2	$(VDPAU_CFLAGS)
+modules/hw/vdpau/Makefile.am	vdpau_avcodec	cond	HAVE_VDPAU&HAVE_AVCODEC_VDPAU	2	$(X_LIBS) $(X_PRE_LIBS) -lX11 $(AVCODEC_LIBS) $(X_CFLAGS) $(AVCODEC_CFLAGS) $(VDPAU_CFLAGS)
+modules/hw/vdpau/Makefile.am	vdpau_chroma	cond	HAVE_VDPAU	2	$(VDPAU_CFLAGS)
+modules/hw/vdpau/Makefile.am	vdpau_deinterlace	cond	HAVE_VDPAU	2	$(VDPAU_CFLAGS)
+modules/hw/vdpau/Makefile.am	vdpau_display	cond	HAVE_VDPAU&HAVE_XCB	1	$(AM_LIBADD) $(X_LIBS) $(X_PRE_LIBS) -lX11 $(XCB_LIBS) $(XCB_CFLAGS) $(VDPAU_CFLAGS)
+modules/hw/vdpau/Makefile.am	vdpau_sharpen	cond	HAVE_VDPAU	2	$(VDPAU_CFLAGS)
+modules/keystore/Makefile.am	file_keystore	cond	-	6	-lcrypt32
+modules/keystore/Makefile.am	keychain	cond	HAVE_OSX	3	
+modules/keystore/Makefile.am	kwallet	ltlib	-	1	$(DBUS_LIBS) $(DBUS_CFLAGS)
+modules/keystore/Makefile.am	kwallet	extra	-	1	$(DBUS_LIBS) $(DBUS_CFLAGS)
+modules/keystore/Makefile.am	memory_keystore	cond	-	3	
+modules/keystore/Makefile.am	secret	ltlib	-	1	$(SECRET_LIBS) $(SECRET_CFLAGS)
+modules/keystore/Makefile.am	secret	extra	-	1	$(SECRET_LIBS) $(SECRET_CFLAGS)
+modules/logger/Makefile.am	android_logger	cond	HAVE_ANDROID	1	-llog
+modules/logger/Makefile.am	console_logger	cond	-	1	
+modules/logger/Makefile.am	file_logger	cond	-	1	
+modules/logger/Makefile.am	sd_journal	cond	HAVE_SYSTEMD	1	$(SYSTEMD_LIBS) $(SYSTEMD_CFLAGS)
+modules/logger/Makefile.am	syslog	cond	HAVE_SYSLOG	1	
+modules/lua/Makefile.am	lua	cond	BUILD_LUA	37	$(LUA_LIBS) $(SOCKET_LIBS) $(LUA_CFLAGS)
+modules/meta_engine/Makefile.am	folder	cond	-	1	
+modules/meta_engine/Makefile.am	taglib	extra	-	2	$(TAGLIB_LIBS) -lz $(TAGLIB_CFLAGS)
+modules/meta_engine/Makefile.am	taglib	ltlib	-	2	$(TAGLIB_LIBS) -lz $(TAGLIB_CFLAGS)
+modules/misc/Makefile.am	addonsfsstorage	cond	ENABLE_ADDONMANAGERMODULES	2	
+modules/misc/Makefile.am	addonsvorepository	cond	ENABLE_ADDONMANAGERMODULES	2	
+modules/misc/Makefile.am	audioscrobbler	cond	-	1	$(SOCKET_LIBS)
+modules/misc/Makefile.am	dbus_screensaver	cond	HAVE_DBUS	1	$(DBUS_LIBS) $(DBUS_CFLAGS)
+modules/misc/Makefile.am	export	cond	-	4	
+modules/misc/Makefile.am	fingerprinter	cond	-	6	
+modules/misc/Makefile.am	gnutls	extra	-	1	$(GNUTLS_LIBS) $(SOCKET_LIBS) $(GNUTLS_CFLAGS)
+modules/misc/Makefile.am	gnutls	ltlib	-	1	$(GNUTLS_LIBS) $(SOCKET_LIBS) $(GNUTLS_CFLAGS)
+modules/misc/Makefile.am	logger	cond	-	1	
+modules/misc/Makefile.am	securetransport	cond	HAVE_DARWIN	1	$(SECURETRANSPORT_LIBS) $(SECURETRANSPORT_CFLAGS)
+modules/misc/Makefile.am	stats	cond	-	1	
+modules/misc/Makefile.am	vod_rtsp	cond	ENABLE_SOUT	1	$(SOCKET_LIBS)
+modules/misc/Makefile.am	xdg_screensaver	cond	HAVE_XCB	1	
+modules/misc/Makefile.am	xml	extra	-	1	$(LIBXML2_LIBS) $(LIBXML2_CFLAGS) $(LDFLAGS_xml)
+modules/misc/Makefile.am	xml	ltlib	-	1	$(LIBXML2_LIBS) $(LIBXML2_CFLAGS) $(LDFLAGS_xml)
+modules/mux/Makefile.am	mux_asf	cond	-	2	
+modules/mux/Makefile.am	mux_avi	cond	-	1	
+modules/mux/Makefile.am	mux_dummy	cond	-	1	
+modules/mux/Makefile.am	mux_mp4	cond	-	10	
+modules/mux/Makefile.am	mux_mpjpeg	cond	-	1	
+modules/mux/Makefile.am	mux_ogg	extra	-	1	$(OGG_LIBS) $(OGG_CFLAGS)
+modules/mux/Makefile.am	mux_ogg	ltlib	-	1	$(OGG_LIBS) $(OGG_CFLAGS)
+modules/mux/Makefile.am	mux_ps	cond	-	4	
+modules/mux/Makefile.am	mux_ts	cond	HAVE_DVBPSI	13	$(DVBPSI_LIBS) $(DVBPSI_CFLAGS)
+modules/mux/Makefile.am	mux_wav	cond	-	1	
+modules/notify/Makefile.am	notify	ltlib	-	1	$(NOTIFY_LIBS) $(NOTIFY_CFLAGS)
+modules/notify/Makefile.am	notify	extra	-	1	$(NOTIFY_LIBS) $(NOTIFY_CFLAGS)
+modules/notify/Makefile.am	osx_notifications	ltlib	-	1	$(LIBS_osx_notifications)
+modules/notify/Makefile.am	osx_notifications	extra	-	1	$(LIBS_osx_notifications)
+modules/packetizer/Makefile.am	packetizer_a52	cond	-	2	
+modules/packetizer/Makefile.am	packetizer_av1	cond	-	4	
+modules/packetizer/Makefile.am	packetizer_avparser	cond	HAVE_AVCODEC&!MERGE_FFMPEG	3	$(AVCODEC_LIBS) $(AVUTIL_LIBS) $(AVCODEC_CFLAGS) $(AVUTIL_CFLAGS)
+modules/packetizer/Makefile.am	packetizer_copy	cond	-	1	
+modules/packetizer/Makefile.am	packetizer_dirac	cond	-	1	
+modules/packetizer/Makefile.am	packetizer_dts	cond	-	3	
+modules/packetizer/Makefile.am	packetizer_flac	cond	-	2	
+modules/packetizer/Makefile.am	packetizer_h264	cond	-	10	
+modules/packetizer/Makefile.am	packetizer_hevc	cond	-	8	
+modules/packetizer/Makefile.am	packetizer_mlp	cond	-	1	
+modules/packetizer/Makefile.am	packetizer_mpeg4audio	cond	-	1	
+modules/packetizer/Makefile.am	packetizer_mpeg4video	cond	-	1	
+modules/packetizer/Makefile.am	packetizer_mpegaudio	cond	-	1	
+modules/packetizer/Makefile.am	packetizer_mpegvideo	cond	-	1	
+modules/packetizer/Makefile.am	packetizer_vc1	cond	-	2	
+modules/services_discovery/Makefile.am	avahi	extra	-	1	$(AVAHI_LIBS) $(AVAHI_CFLAGS)
+modules/services_discovery/Makefile.am	avahi	ltlib	-	1	$(AVAHI_LIBS) $(AVAHI_CFLAGS)
+modules/services_discovery/Makefile.am	bonjour	cond	HAVE_DARWIN	1	
+modules/services_discovery/Makefile.am	mediadirs	cond	-	1	
+modules/services_discovery/Makefile.am	microdns	ltlib	-	1	$(SOCKET_LIBS) $(MICRODNS_LIBS) -liphlpapi $(MICRODNS_CFLAGS)
+modules/services_discovery/Makefile.am	microdns	extra	-	1	$(SOCKET_LIBS) $(MICRODNS_LIBS) -liphlpapi $(MICRODNS_CFLAGS)
+modules/services_discovery/Makefile.am	mtp	extra	-	1	$(MTP_LIBS) $(MTP_CFLAGS)
+modules/services_discovery/Makefile.am	mtp	ltlib	-	1	$(MTP_LIBS) $(MTP_CFLAGS)
+modules/services_discovery/Makefile.am	os2drive	cond	HAVE_OS2	1	
+modules/services_discovery/Makefile.am	podcast	cond	-	1	
+modules/services_discovery/Makefile.am	pulselist	cond	HAVE_PULSE	1	$(PULSE_LIBS) $(PULSE_CFLAGS)
+modules/services_discovery/Makefile.am	sap	cond	-	1	$(LIBS_sap) $(SOCKET_LIBS) $(CFLAGS_sap)
+modules/services_discovery/Makefile.am	udev	extra	-	1	$(UDEV_LIBS) $(ALSA_LIBS) $(UDEV_CFLAGS) $(ALSA_CFLAGS)
+modules/services_discovery/Makefile.am	udev	ltlib	-	1	$(UDEV_LIBS) $(ALSA_LIBS) $(UDEV_CFLAGS) $(ALSA_CFLAGS)
+modules/services_discovery/Makefile.am	upnp	extra	-	2	$(UPNP_LIBS) $(UPNP_CFLAGS)
+modules/services_discovery/Makefile.am	upnp	ltlib	-	2	$(UPNP_LIBS) $(UPNP_CFLAGS)
+modules/services_discovery/Makefile.am	windrive	cond	HAVE_WIN32_DESKTOP	1	
+modules/services_discovery/Makefile.am	xcb_apps	cond	HAVE_XCB	1	$(XCB_LIBS) $(XCB_CFLAGS)
+modules/spu/Makefile.am	audiobargraph_v	cond	-	1	
+modules/spu/Makefile.am	dynamicoverlay	cond	!HAVE_WIN32	6	
+modules/spu/Makefile.am	logo	cond	-	1	
+modules/spu/Makefile.am	marq	cond	-	1	
+modules/spu/Makefile.am	mosaic	cond	-	2	
+modules/spu/Makefile.am	remoteosd	cond	HAVE_GCRYPT	2	$(GCRYPT_LIBS) $(SOCKET_LIBS) $(GCRYPT_CFLAGS)
+modules/spu/Makefile.am	rss	cond	-	1	
+modules/spu/Makefile.am	subsdelay	cond	-	1	
+modules/stream_extractor/Makefile.am	archive	extra	-	1	$(ARCHIVE_LIBS) $(ARCHIVE_CFLAGS)
+modules/stream_extractor/Makefile.am	archive	ltlib	-	1	$(ARCHIVE_LIBS) $(ARCHIVE_CFLAGS)
+modules/stream_filter/Makefile.am	accesstweaks	cond	-	1	
+modules/stream_filter/Makefile.am	adf	cond	-	1	
+modules/stream_filter/Makefile.am	aribcam	ltlib	-	1	$(ARIBB25_LIBS) $(ARIBB25_CFLAGS) $(ARIBB25_LDFLAGS)
+modules/stream_filter/Makefile.am	aribcam	extra	-	1	$(ARIBB25_LIBS) $(ARIBB25_CFLAGS) $(ARIBB25_LDFLAGS)
+modules/stream_filter/Makefile.am	cache_block	cond	-	1	
+modules/stream_filter/Makefile.am	cache_read	cond	-	1	
+modules/stream_filter/Makefile.am	decomp	cond	!HAVE_WIN32&!HAVE_TVOS	1	
+modules/stream_filter/Makefile.am	hds	cond	-	1	
+modules/stream_filter/Makefile.am	inflate	cond	HAVE_ZLIB	1	-lz
+modules/stream_filter/Makefile.am	prefetch	cond	!HAVE_WINSTORE	1	
+modules/stream_filter/Makefile.am	record	cond	-	1	
+modules/stream_filter/Makefile.am	skiptags	cond	-	1	
+modules/stream_out/Makefile.am	demux_chromecast	cond	ENABLE_SOUT&BUILD_CHROMECAST	3	
+modules/stream_out/Makefile.am	stream_out_autodel	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_bridge	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_chromaprint	extra	-	3	$(CHROMAPRINT_LIBS) $(CHROMAPRINT_CFLAGS)
+modules/stream_out/Makefile.am	stream_out_chromaprint	ltlib	-	3	$(CHROMAPRINT_LIBS) $(CHROMAPRINT_CFLAGS)
+modules/stream_out/Makefile.am	stream_out_chromecast	cond	ENABLE_SOUT&BUILD_CHROMECAST	8	$(CHROMECAST_LIBS) $(SOCKET_LIBS) $(CHROMECAST_CFLAGS)
+modules/stream_out/Makefile.am	stream_out_cycle	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_delay	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_description	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_display	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_dummy	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_duplicate	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_es	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_gather	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_mosaic_bridge	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_record	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_rtp	cond	-	6	$(SOCKET_LIBS) $(SRTP_LIBS) $(GCRYPT_LIBS) $(SRTP_CFLAGS) $(GCRYPT_CFLAGS)
+modules/stream_out/Makefile.am	stream_out_setid	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_smem	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_standard	cond	-	1	$(SOCKET_LIBS) $(CPPFLAGS_access_output_srt)
+modules/stream_out/Makefile.am	stream_out_stats	cond	-	1	
+modules/stream_out/Makefile.am	stream_out_transcode	cond	-	5	
+modules/text_renderer/Makefile.am	freetype	cond	HAVE_FREETYPE	11	$(AM_LIBADD) -liconv -lz -lusp10 -lgdi32 -luuid -ldwrite $(FONTCONFIG_LIBS) $(FRIBIDI_LIBS) $(HARFBUZZ_LIBS) $(FREETYPE_LIBS) $(FREETYPE_CFLAGS) $(FRIBIDI_CFLAGS) $(HARFBUZZ_CFLAGS) $(FREETYPE_LDFLAGS)
+modules/text_renderer/Makefile.am	nsspeechsynthesizer	cond	HAVE_OSX	1	
+modules/text_renderer/Makefile.am	sapi	cond	HAVE_SAPI	1	$(LIBCOM)
+modules/text_renderer/Makefile.am	svg	extra	-	1	$(SVG_LIBS) $(SVG_CFLAGS)
+modules/text_renderer/Makefile.am	svg	ltlib	-	1	$(SVG_LIBS) $(SVG_CFLAGS)
+modules/text_renderer/Makefile.am	tdummy	cond	-	1	
+modules/video_chroma/Makefile.am	chain	cond	-	1	
+modules/video_chroma/Makefile.am	chroma_omx	extra	-	1	$(OMXIP_LIBS) $(OMXIP_CFLAGS)
+modules/video_chroma/Makefile.am	cvpx	extra	-	3	
+modules/video_chroma/Makefile.am	cvpx	ltlib	-	3	
+modules/video_chroma/Makefile.am	grey_yuv	cond	-	1	
+modules/video_chroma/Makefile.am	i420_10_p010	cond	-	1	
+modules/video_chroma/Makefile.am	i420_nv12	cond	-	1	
+modules/video_chroma/Makefile.am	i420_rgb	cond	-	5	
+modules/video_chroma/Makefile.am	i420_rgb_mmx	cond	HAVE_MMX	4	
+modules/video_chroma/Makefile.am	i420_rgb_sse2	cond	HAVE_SSE2	4	
+modules/video_chroma/Makefile.am	i420_yuy2	cond	-	2	
+modules/video_chroma/Makefile.am	i420_yuy2_altivec	cond	HAVE_ALTIVEC	2	
+modules/video_chroma/Makefile.am	i420_yuy2_mmx	cond	HAVE_MMX	2	
+modules/video_chroma/Makefile.am	i420_yuy2_sse2	cond	HAVE_SSE2	2	
+modules/video_chroma/Makefile.am	i422_i420	cond	-	1	
+modules/video_chroma/Makefile.am	i422_yuy2	cond	-	2	
+modules/video_chroma/Makefile.am	i422_yuy2_mmx	cond	HAVE_MMX	2	
+modules/video_chroma/Makefile.am	i422_yuy2_sse2	cond	HAVE_SSE2	2	
+modules/video_chroma/Makefile.am	rv32	cond	-	1	
+modules/video_chroma/Makefile.am	swscale	ltlib	-	2	$(SWSCALE_LIBS) $(SWSCALE_CFLAGS)
+modules/video_chroma/Makefile.am	swscale	extra	-	2	$(SWSCALE_LIBS) $(SWSCALE_CFLAGS)
+modules/video_chroma/Makefile.am	yuvp	cond	-	1	
+modules/video_chroma/Makefile.am	yuy2_i420	cond	-	1	
+modules/video_chroma/Makefile.am	yuy2_i422	cond	-	1	
+modules/video_filter/Makefile.am	adjust	cond	-	3	
+modules/video_filter/Makefile.am	alphamask	cond	-	1	
+modules/video_filter/Makefile.am	anaglyph	cond	-	1	
+modules/video_filter/Makefile.am	antiflicker	cond	-	1	
+modules/video_filter/Makefile.am	ball	cond	-	1	
+modules/video_filter/Makefile.am	blend	cond	-	1	
+modules/video_filter/Makefile.am	blendbench	cond	-	1	
+modules/video_filter/Makefile.am	bluescreen	cond	-	1	
+modules/video_filter/Makefile.am	canvas	cond	-	1	
+modules/video_filter/Makefile.am	ci_filters	cond	HAVE_OSX	3	
+modules/video_filter/Makefile.am	ci_filters	cond	HAVE_IOS	3	
+modules/video_filter/Makefile.am	colorthres	cond	-	1	
+modules/video_filter/Makefile.am	croppadd	cond	-	1	
+modules/video_filter/Makefile.am	deinterlace	cond	-	21	
+modules/video_filter/Makefile.am	edgedetection	cond	-	1	
+modules/video_filter/Makefile.am	erase	cond	-	1	
+modules/video_filter/Makefile.am	extract	cond	-	1	
+modules/video_filter/Makefile.am	fps	cond	-	1	
+modules/video_filter/Makefile.am	freeze	cond	-	1	
+modules/video_filter/Makefile.am	gaussianblur	cond	-	1	
+modules/video_filter/Makefile.am	gradfun	cond	-	2	
+modules/video_filter/Makefile.am	gradient	cond	-	1	
+modules/video_filter/Makefile.am	grain	cond	-	1	
+modules/video_filter/Makefile.am	hqdn3d	cond	-	2	
+modules/video_filter/Makefile.am	invert	cond	-	1	
+modules/video_filter/Makefile.am	magnify	cond	-	1	
+modules/video_filter/Makefile.am	mirror	cond	-	1	
+modules/video_filter/Makefile.am	motionblur	cond	-	1	
+modules/video_filter/Makefile.am	motiondetect	cond	-	1	
+modules/video_filter/Makefile.am	oldmovie	cond	-	1	
+modules/video_filter/Makefile.am	opencv_example	ltlib	-	2	$(OPENCV_LIBS) $(OPENCV_CFLAGS)
+modules/video_filter/Makefile.am	opencv_example	extra	-	2	$(OPENCV_LIBS) $(OPENCV_CFLAGS)
+modules/video_filter/Makefile.am	opencv_wrapper	ltlib	-	1	$(OPENCV_LIBS) $(OPENCV_CFLAGS)
+modules/video_filter/Makefile.am	opencv_wrapper	extra	-	1	$(OPENCV_LIBS) $(OPENCV_CFLAGS)
+modules/video_filter/Makefile.am	posterize	cond	-	1	
+modules/video_filter/Makefile.am	postproc	ltlib	-	1	$(POSTPROC_LIBS) $(AVUTIL_LIBS) $(POSTPROC_CFLAGS) $(AVUTIL_CFLAGS)
+modules/video_filter/Makefile.am	postproc	extra	-	1	$(POSTPROC_LIBS) $(AVUTIL_LIBS) $(POSTPROC_CFLAGS) $(AVUTIL_CFLAGS)
+modules/video_filter/Makefile.am	psychedelic	cond	-	1	
+modules/video_filter/Makefile.am	puzzle	cond	-	10	
+modules/video_filter/Makefile.am	ripple	cond	-	1	
+modules/video_filter/Makefile.am	rotate	cond	-	1	
+modules/video_filter/Makefile.am	scale	cond	-	1	
+modules/video_filter/Makefile.am	scene	cond	-	1	
+modules/video_filter/Makefile.am	sepia	cond	-	1	
+modules/video_filter/Makefile.am	sharpen	cond	-	1	
+modules/video_filter/Makefile.am	transform	cond	-	1	
+modules/video_filter/Makefile.am	vhs	cond	-	1	
+modules/video_filter/Makefile.am	wave	cond	-	1	
+modules/video_output/Makefile.am	aa	extra	-	1	-laa $(X_LIBS) $(X_PRE_LIBS) -lX11
+modules/video_output/Makefile.am	aa	ltlib	-	1	-laa $(X_LIBS) $(X_PRE_LIBS) -lX11
+modules/video_output/Makefile.am	android_display	cond	HAVE_ANDROID	4	
+modules/video_output/Makefile.am	android_window	cond	HAVE_ANDROID	3	
+modules/video_output/Makefile.am	caca	extra	-	1	$(CACA_LIBS) $(X_LIBS) $(X_PRE_LIBS) -lX11 $(CACA_CFLAGS)
+modules/video_output/Makefile.am	caca	ltlib	-	1	$(CACA_LIBS) $(X_LIBS) $(X_PRE_LIBS) -lX11 $(CACA_CFLAGS)
+modules/video_output/Makefile.am	caopengllayer	cond	HAVE_OSX	2	$(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	decklinkoutput	cond	HAVE_DECKLINK	1	$(LIBS_decklink) -lpthread $(CPPFLAGS_decklinkoutput)
+modules/video_output/Makefile.am	direct3d11	ltlib	-	18	$(LIBCOM) -luuid -lgdi32 -ld3d11 -ld3dcompiler_47
+modules/video_output/Makefile.am	direct3d11	extra	-	18	$(LIBCOM) -luuid -lgdi32 -ld3d11 -ld3dcompiler_47
+modules/video_output/Makefile.am	direct3d9	ltlib	HAVE_WIN32_DESKTOP	9	-lgdi32 $(LIBCOM) -luuid
+modules/video_output/Makefile.am	direct3d9	extra	HAVE_WIN32_DESKTOP	9	-lgdi32 $(LIBCOM) -luuid
+modules/video_output/Makefile.am	directdraw	ltlib	HAVE_WIN32_DESKTOP	8	-luser32 -lgdi32 $(LIBCOM) -luuid
+modules/video_output/Makefile.am	directdraw	extra	HAVE_WIN32_DESKTOP	8	-luser32 -lgdi32 $(LIBCOM) -luuid
+modules/video_output/Makefile.am	drawable	cond	HAVE_WIN32	1	
+modules/video_output/Makefile.am	drawable	cond	HAVE_OS2	1	
+modules/video_output/Makefile.am	egl_android	cond	HAVE_ANDROID&HAVE_EGL	1	$(EGL_LIBS) $(EGL_CFLAGS)
+modules/video_output/Makefile.am	egl_win32	cond	HAVE_WIN32&HAVE_EGL	1	$(EGL_LIBS) $(EGL_CFLAGS)
+modules/video_output/Makefile.am	egl_wl	cond	HAVE_WAYLAND&HAVE_WAYLAND_EGL&HAVE_EGL	1	$(EGL_LIBS) $(WAYLAND_EGL_LIBS) $(EGL_CFLAGS) $(WAYLAND_EGL_CFLAGS)
+modules/video_output/Makefile.am	egl_x11	cond	HAVE_XCB&HAVE_EGL	1	$(EGL_LIBS) $(X_LIBS) $(X_PRE_LIBS) -lX11 $(EGL_CFLAGS)
+modules/video_output/Makefile.am	evas	cond	HAVE_EVAS	1	$(EVAS_LIBS) $(EVAS_CFLAGS)
+modules/video_output/Makefile.am	fb	extra	-	1	
+modules/video_output/Makefile.am	fb	ltlib	-	1	
+modules/video_output/Makefile.am	flaschen	cond	-	1	$(SOCKET_LIBS)
+modules/video_output/Makefile.am	gl	cond	HAVE_GL	2	$(OPENGL_COMMONLIBS) $(GL_LIBS) $(GL_CFLAGS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	glconv_android	cond	HAVE_ANDROID&HAVE_EGL	2	
+modules/video_output/Makefile.am	glconv_cvpx	cond	HAVE_OSX	4	
+modules/video_output/Makefile.am	glconv_cvpx	cond	HAVE_IOS	4	
+modules/video_output/Makefile.am	glconv_cvpx	cond	HAVE_TVOS	4	
+modules/video_output/Makefile.am	glconv_vaapi_drm	cond	HAVE_GL&HAVE_EGL&HAVE_VAAPI&HAVE_VAAPI_DRM	1	$(LIBVA_LIBS) $(LIBVA_EGL_LIBS) $(LIBVA_DRM_LIBS)
+modules/video_output/Makefile.am	glconv_vaapi_wl	cond	HAVE_GL&HAVE_EGL&HAVE_VAAPI&HAVE_WAYLAND_EGL&HAVE_VAAPI_WL	4	$(LIBVA_LIBS) $(LIBVA_EGL_LIBS) $(LIBVA_WL_LIBS) $(GL_CFLAGS) $(LIBVA_WL_CFLAGS)
+modules/video_output/Makefile.am	glconv_vaapi_x11	cond	HAVE_GL&HAVE_EGL&HAVE_VAAPI&HAVE_XCB&HAVE_VAAPI_X11	1	$(LIBVA_LIBS) $(LIBVA_EGL_LIBS) $(LIBVA_X11_LIBS) $(X_LIBS) $(X_PRE_LIBS) -lX11
+modules/video_output/Makefile.am	glconv_vdpau	cond	HAVE_GL&HAVE_VDPAU	3	$(X_LIBS) $(X_PRE_LIBS) -lX11 $(VDPAU_CFLAGS)
+modules/video_output/Makefile.am	gles2	extra	-	2	$(GLES2_LIBS) $(OPENGL_COMMONLIBS) $(GLES2_CFLAGS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	gles2	ltlib	-	2	$(GLES2_LIBS) $(OPENGL_COMMONLIBS) $(GLES2_CFLAGS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	glinterop_dxva2	cond	HAVE_WIN32_DESKTOP&HAVE_GL	2	$(GL_CFLAGS)
+modules/video_output/Makefile.am	glwin32	ltlib	HAVE_WIN32_DESKTOP	9	-lopengl32 -lgdi32 $(LIBCOM) -luuid $(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	glwin32	extra	HAVE_WIN32_DESKTOP	9	-lopengl32 -lgdi32 $(LIBCOM) -luuid $(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	glx	cond	HAVE_XCB&HAVE_GL	1	$(GL_LIBS) $(X_LIBS) $(X_PRE_LIBS) -lX11 $(GL_CFLAGS)
+modules/video_output/Makefile.am	kva	cond	HAVE_KVA	1	$(KVA_LIBS)
+modules/video_output/Makefile.am	vdummy	cond	-	1	
+modules/video_output/Makefile.am	vmem	cond	-	1	
+modules/video_output/Makefile.am	vout_ios	cond	HAVE_IOS	2	$(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	vout_ios	cond	HAVE_TVOS	2	$(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	vout_macosx	cond	HAVE_OSX	2	$(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	wgl	ltlib	HAVE_WIN32_DESKTOP	2	-lopengl32 -lgdi32 $(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	wgl	extra	HAVE_WIN32_DESKTOP	2	-lopengl32 -lgdi32 $(OPENGL_COMMONLIBS) $(OPENGL_COMMONCLFAGS)
+modules/video_output/Makefile.am	wingdi	cond	HAVE_WIN32_DESKTOP	8	-lgdi32 $(LIBCOM) -luuid
+modules/video_output/Makefile.am	winhibit	cond	HAVE_WIN32_DESKTOP	1	
+modules/video_output/Makefile.am	wl_shell	cond	HAVE_WAYLAND	1	$(WAYLAND_CLIENT_LIBS) $(WAYLAND_CLIENT_CFLAGS)
+modules/video_output/Makefile.am	wl_shm	cond	HAVE_WAYLAND	1	$(WAYLAND_CLIENT_LIBS) $(WAYLAND_CLIENT_CFLAGS)
+modules/video_output/Makefile.am	xcb_window	cond	HAVE_XCB	4	$(XPROTO_LIBS) $(XCB_LIBS) $(XCB_KEYSYMS_LIBS) $(CFLAGS_xcb_window) $(XPROTO_CFLAGS) $(XCB_CFLAGS) $(XCB_KEYSYMS_CFLAGS)
+modules/video_output/Makefile.am	xcb_x11	cond	HAVE_XCB	3	$(XCB_LIBS) $(XCB_SHM_LIBS) $(XCB_CFLAGS) $(XCB_SHM_CFLAGS)
+modules/video_output/Makefile.am	xcb_xv	cond	HAVE_XCB&HAVE_XCB_XVIDEO	3	$(XCB_LIBS) $(XCB_SHM_LIBS) $(XCB_XV_LIBS) $(XCB_CFLAGS) $(XCB_SHM_CFLAGS) $(XCB_XV_CFLAGS)
+modules/video_output/Makefile.am	xdg_shell	cond	HAVE_WAYLAND	1	$(WAYLAND_CLIENT_LIBS) $(WAYLAND_CLIENT_CFLAGS)
+modules/video_output/Makefile.am	yuv	cond	-	1	
+modules/video_splitter/Makefile.am	clone	cond	-	1	
+modules/video_splitter/Makefile.am	panoramix	cond	HAVE_WIN32_DESKTOP	1	$(XCB_RANDR_LIBS) $(XCB_LIBS) $(XCB_RANDR_CFLAGS) $(XCB_CFLAGS)
+modules/video_splitter/Makefile.am	panoramix	cond	!HAVE_WIN32_DESKTOP&HAVE_XCB_RANDR	1	$(XCB_RANDR_LIBS) $(XCB_LIBS) $(XCB_RANDR_CFLAGS) $(XCB_CFLAGS)
+modules/video_splitter/Makefile.am	wall	cond	-	1	
+modules/visualization/Makefile.am	glspectrum	cond	HAVE_GL	6	$(GL_LIBS)
+modules/visualization/Makefile.am	goom	extra	-	1	$(GOOM_LIBS) $(GOOM_CFLAGS)
+modules/visualization/Makefile.am	goom	ltlib	-	1	$(GOOM_LIBS) $(GOOM_CFLAGS)
+modules/visualization/Makefile.am	projectm	extra	-	1	$(PROJECTM_LIBS) $(PROJECTM_CFLAGS)
+modules/visualization/Makefile.am	projectm	ltlib	-	1	$(PROJECTM_LIBS) $(PROJECTM_CFLAGS)
+modules/visualization/Makefile.am	visual	cond	-	8	
+modules/visualization/Makefile.am	vsxu	extra	-	2	$(VSXU_LIBS) $(VSXU_CFLAGS)
+modules/visualization/Makefile.am	vsxu	ltlib	-	2	$(VSXU_LIBS) $(VSXU_CFLAGS)

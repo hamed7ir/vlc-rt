@@ -1,0 +1,48 @@
+From: VLC RT
+Subject: [PATCH] libvlc: take the language from windows, not from the crt
+
+vlc.exe and libvlc.dll each have their own static crt, so each has its own copy of the environment. vlc.exe
+put the language there, but the translations are read in libvlc.dll. libvlc.dll now copies LANG, LANGUAGE,
+LC_ALL and LC_MESSAGES from windows before it loads the translations.
+
+files: 1
+---
+diff --git a/src/libvlc.c b/src/libvlc.c
+index 25f7c7d..0d6184b 100644
+--- a/src/libvlc.c
++++ b/src/libvlc.c
+@@ -70,6 +70,9 @@
+ #include <vlc_vlm.h>
+ 
+ #include <assert.h>
++#ifdef _WIN32
++# include <windows.h>  /* vlc-rt: GetEnvironmentVariableW, for the gettext environment below */
++#endif
+ 
+ /*****************************************************************************
+  * Local prototypes
+@@ -168,6 +171,24 @@ int libvlc_InternalInit( libvlc_int_t *p_libvlc, int i_argc,
+      */
+ #if defined( ENABLE_NLS ) \
+      && ( defined( HAVE_GETTEXT ) || defined( HAVE_INCLUDED_GETTEXT ) )
++# ifdef _WIN32
++    /* vlc-rt: vlc.exe and libvlc.dll each have their own static CRT, and so
++     * their own copy of the environment. winvlc.c's putenv("LANG=...")
++     * (--language, the Qt "Lang" setting) reaches the process environment but
++     * not this DLL's copy, which libintl reads: take the gettext variables
++     * from the process environment (with msvcrt.dll there is one copy). */
++    {
++        static const wchar_t *const vars[] = {
++            L"LANG", L"LANGUAGE", L"LC_ALL", L"LC_MESSAGES" };
++        for (size_t i = 0; i < ARRAY_SIZE(vars); i++)
++        {
++            wchar_t val[128];
++            DWORD n = GetEnvironmentVariableW(vars[i], val, ARRAY_SIZE(val));
++            if (n > 0 && n < ARRAY_SIZE(val))
++                _wputenv_s(vars[i], val);
++        }
++    }
++# endif
+     vlc_bindtextdomain (PACKAGE_NAME);
+ #endif
+     /*xgettext: Translate "C" to the language code: "fr", "en_GB", "nl", "ru"... */

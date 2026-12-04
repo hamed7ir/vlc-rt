@@ -1,0 +1,10 @@
+#!/bin/sh
+# vlc-rt: python3 for VLC's contrib scripts (bootstrap, gen-meson-crossfile.py) in our minimal MSYS2: the Windows
+# python from tools/pyenv. with -c, os.path is posixpath, so bootstrap's relpath on /f/... paths keeps forward slashes.
+PY=/f/vlc-rt/tools/pyenv/Scripts/python.exe
+if [ "$1" = "-c" ]; then
+  shift; code=$1; shift
+  exec "$PY" -c "import posixpath, os; os.path = posixpath
+$code" "$@"
+fi
+exec "$PY" "$@"

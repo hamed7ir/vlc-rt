@@ -1,0 +1,360 @@
+access	access_concat	core	
+access	access_imem	core	
+access	access_mms	core	
+access_output	access_output_dummy	core	
+access_output	access_output_file	core	
+access_output	access_output_http	core	
+access_output	access_output_livehttp	contrib	gcrypt
+access_output	access_output_rist	contrib	librist
+access_output	access_output_shout	contrib	shout
+access_output	access_output_srt	contrib	srt
+access_output	access_output_udp	core	
+access	access_srt	contrib	srt
+access	access_wasapi	core	
+demux	adaptive	core	
+misc	addonsfsstorage	core	
+misc	addonsvorepository	core	
+stream_filter	adf	core	
+video_filter	adjust	core	
+codec	adpcm	core	
+audio_output	adummy	core	
+codec	aes3	core	
+audio_output	afile	core	
+demux	aiff	core	
+video_filter	alphamask	core	
+audio_output	amem	core	
+video_filter	anaglyph	core	
+video_filter	antiflicker	core	
+codec	aom	contrib	aom
+codec	araw	core	
+stream_extractor	archive	contrib	libarchive
+stream_filter	aribcam	contrib	aribb25
+codec	aribsub	contrib	aribb24
+demux	asf	core	
+access	attachment	core	
+demux	au	core	
+audio_filter	audio_format	core	
+audio_filter	audiobargraph_a	core	
+spu	audiobargraph_v	core	
+misc	audioscrobbler	core	
+codec	avcodec	contrib	ffmpeg
+demux	avi	core	
+video_filter	ball	core	
+video_filter	blend	core	
+video_filter	blendbench	core	
+video_filter	bluescreen	core	
+video_output	caca	contrib	caca
+stream_filter	cache_block	core	
+stream_filter	cache_read	core	
+demux	caf	core	
+video_filter	canvas	core	
+codec	cc	core	
+access	cdda	contrib	cddb(opt)
+codec	cdg	core	
+video_chroma	chain	core	
+audio_filter	chorus_flanger	core	
+video_splitter	clone	core	
+video_filter	colorthres	core	
+audio_filter	compressor	core	
+logger	console_logger	core	
+video_filter	croppadd	core	
+codec	crystalhd	no-rt	Broadcom PCIe decoder (x86 PCs)
+codec	cvdsub	core	
+codec	d3d11va	contrib	ffmpeg
+codec	dav1d	contrib	dav1d
+access	dcp	contrib	asdcplib+gcrypt
+codec	ddummy	core	
+video_filter	deinterlace	core	
+demux	demux_cdg	core	
+demux	demux_chromecast	contrib	protobuf+tls
+demux	demux_stl	core	
+demux	demuxdump	core	
+demux	diracsys	core	
+video_output	direct3d11	core	core
+d3d11	direct3d11_filters	core	core
+video_output	direct3d9	core	core
+d3d9	direct3d9_filters	core	core
+video_output	directdraw	core	core
+demux	directory_demux	core	
+audio_output	directsound	core	
+codec	dmo	core	
+demux	dmxmus	core	
+audio_filter	dolby_surround_decoder	core	
+video_output	drawable	core	
+access	dshow	no-rt	no DirectShow on RT (no quartz.dll)
+access	dtv	no-rt	BDA = DirectShow, not on RT
+control	dummy	core	
+codec	dvbsub	core	
+access	dvdnav	contrib	dvdnav
+access	dvdread	contrib	dvdread
+codec	dxva2	contrib	ffmpeg
+video_filter	edgedetection	core	
+codec	edummy	core	
+audio_filter	equalizer	core	
+video_filter	erase	core	
+demux	es	core	
+misc	export	core	
+video_filter	extract	core	
+codec	faad	contrib	faad2
+keystore	file_keystore	core	
+logger	file_logger	core	
+access	filesystem	core	
+misc	fingerprinter	core	
+codec	flac	contrib	flac
+demux	flacsys	core	
+video_output	flaschen	core	
+audio_mixer	float_mixer	core	
+codec	fluidsynth	contrib	fluidlite
+meta_engine	folder	core	
+video_filter	fps	core	
+text_renderer	freetype	contrib	freetype2
+video_filter	freeze	core	
+access	ftp	core	
+codec	g711	core	
+audio_filter	gain	core	
+video_filter	gaussianblur	core	
+control	gestures	core	
+video_output	gl	no-rt	needs OpenGL
+video_output	glinterop_dxva2	no-rt	needs OpenGL
+visualization	glspectrum	no-rt	needs OpenGL
+video_output	glwin32	no-rt	no OpenGL on RT (no opengl32.dll)
+demux	gme	contrib	gme
+misc	gnutls	contrib	gnutls
+visualization	goom	contrib	goom
+video_filter	gradfun	core	
+video_filter	gradient	core	
+video_filter	grain	core	
+video_chroma	grey_yuv	core	
+demux	h26x	core	
+stream_filter	hds	core	
+audio_filter	headphone_channel_mixer	core	
+control	hotkeys	core	
+video_filter	hqdn3d	core	
+access	http	core	
+access	https	core	
+video_chroma	i420_10_p010	core	
+video_chroma	i420_nv12	core	
+video_chroma	i420_rgb	core	
+video_chroma	i420_rgb_mmx	other-os	HAVE_MMX
+video_chroma	i420_rgb_sse2	other-os	HAVE_SSE2
+video_chroma	i420_yuy2	core	
+video_chroma	i420_yuy2_mmx	other-os	HAVE_MMX
+video_chroma	i420_yuy2_sse2	other-os	HAVE_SSE2
+video_chroma	i422_i420	core	
+video_chroma	i422_yuy2	core	
+video_chroma	i422_yuy2_mmx	other-os	HAVE_MMX
+video_chroma	i422_yuy2_sse2	other-os	HAVE_SSE2
+access	idummy	core	
+demux	image	core	
+access	imem	core	
+stream_filter	inflate	contrib	zlib
+audio_mixer	integer_mixer	core	
+video_filter	invert	core	
+codec	jpeg	contrib	jpeg
+audio_filter	karaoke	core	
+codec	kate	contrib	kate
+codec	libass	contrib	ass
+access	libbluray	contrib	bluray
+access	live555	contrib	live555
+misc	logger	core	
+spu	logo	core	
+codec	lpcm	core	
+lua	lua	other-os	BUILD_LUA
+audio_filter	mad	contrib	mad
+video_filter	magnify	core	
+spu	marq	core	
+services_discovery	mediadirs	core	
+keystore	memory_keystore	core	
+codec	mft	core	
+services_discovery	microdns	contrib	microdns
+video_filter	mirror	core	
+demux	mjpeg	core	
+demux	mkv	contrib	matroska+ebml
+audio_output	mmdevice	core	
+demux	mod	contrib	modplug
+audio_filter	mono	core	
+spu	mosaic	core	
+video_filter	motionblur	core	
+video_filter	motiondetect	core	
+demux	mp4	core	
+demux	mpc	contrib	mpcdec
+codec	mpg123	contrib	mpg123
+demux	mpgv	core	
+mux	mux_asf	core	
+mux	mux_avi	core	
+mux	mux_dummy	core	
+mux	mux_mp4	core	
+mux	mux_mpjpeg	core	
+mux	mux_ogg	contrib	ogg
+mux	mux_ps	core	
+mux	mux_ts	contrib	dvbpsi
+mux	mux_wav	core	
+control	netsync	core	
+access	nfs	contrib	nfs
+audio_filter	normvol	core	
+demux	noseek	core	
+demux	nsc	core	
+demux	nsv	core	
+control	ntservice	core	
+demux	nuv	core	
+demux	ogg	contrib	ogg
+codec	oggspots	contrib	ogg
+video_filter	oldmovie	core	
+control	oldrc	core	
+codec	opus	contrib	opus
+packetizer	packetizer_a52	core	
+packetizer	packetizer_av1	core	
+packetizer	packetizer_copy	core	
+packetizer	packetizer_dirac	core	
+packetizer	packetizer_dts	core	
+packetizer	packetizer_flac	core	
+packetizer	packetizer_h264	core	
+packetizer	packetizer_hevc	core	
+packetizer	packetizer_mlp	core	
+packetizer	packetizer_mpeg4audio	core	
+packetizer	packetizer_mpeg4video	core	
+packetizer	packetizer_mpegaudio	core	
+packetizer	packetizer_mpegvideo	core	
+packetizer	packetizer_vc1	core	
+video_splitter	panoramix	core	
+audio_filter	param_eq	core	
+demux	playlist	core	
+codec	png	contrib	png
+services_discovery	podcast	core	
+video_filter	posterize	core	
+video_filter	postproc	contrib	postproc
+stream_filter	prefetch	core	
+visualization	projectm	no-rt	needs OpenGL
+demux	ps	core	
+video_filter	psychedelic	core	
+video_filter	puzzle	core	
+demux	pva	core	
+codec	qsv	no-rt	Intel Quick Sync (x86)
+gui	qt	contrib	qt (Qt RT sdk)
+demux	rawaud	core	
+demux	rawdv	core	
+demux	rawvid	core	
+codec	rawvideo	core	
+demux	real	core	
+stream_filter	record	core	
+audio_filter	remap	core	
+spu	remoteosd	contrib	gcrypt
+video_filter	ripple	core	
+access	rist	contrib	librist
+video_filter	rotate	core	
+spu	rss	core	
+access	rtp	core	
+codec	rtpvideo	core	
+video_chroma	rv32	core	
+audio_filter	samplerate	contrib	samplerate
+services_discovery	sap	core	
+text_renderer	sapi	no-rt	no SAPI on RT (no sapi.dll)
+access	satip	core	
+video_filter	scale	core	
+audio_filter	scaletempo	core	
+audio_filter	scaletempo_pitch	core	
+video_filter	scene	core	
+access	screen	core	
+codec	scte18	core	
+codec	scte27	core	
+access	sdp	core	
+video_filter	sepia	core	
+access	sftp	contrib	ssh2
+video_filter	sharpen	core	
+access	shm	core	
+demux	sid	contrib	sidplay2
+audio_filter	simple_channel_mixer	core	
+gui	skins2	other-os	BUILD_SKINS
+stream_filter	skiptags	core	
+access	smb	core	core
+demux	smf	core	
+audio_filter	spatialaudio	contrib	spatialaudio
+audio_filter	spatializer	core	
+codec	spdif	core	
+codec	speex	contrib	speex
+audio_filter	speex_resampler	contrib	speexdsp
+codec	spudec	core	
+misc	stats	core	
+audio_filter	stereo_widen	core	
+codec	stl	core	
+stream_out	stream_out_autodel	core	
+stream_out	stream_out_bridge	core	
+stream_out	stream_out_chromaprint	contrib	chromaprint
+stream_out	stream_out_chromecast	contrib	protobuf+tls
+stream_out	stream_out_cycle	core	
+stream_out	stream_out_delay	core	
+stream_out	stream_out_description	core	
+stream_out	stream_out_display	core	
+stream_out	stream_out_dummy	core	
+stream_out	stream_out_duplicate	core	
+stream_out	stream_out_es	core	
+stream_out	stream_out_gather	core	
+stream_out	stream_out_mosaic_bridge	core	
+stream_out	stream_out_record	core	
+stream_out	stream_out_rtp	core	
+stream_out	stream_out_setid	core	
+stream_out	stream_out_smem	core	
+stream_out	stream_out_standard	core	
+stream_out	stream_out_stats	core	
+stream_out	stream_out_transcode	core	
+codec	subsdec	core	
+spu	subsdelay	core	
+codec	substx3g	core	
+codec	subsusf	core	
+demux	subtitle	core	
+codec	svcdsub	core	
+video_chroma	swscale	contrib	ffmpeg
+codec	t140	core	
+meta_engine	taglib	contrib	taglib
+access	tcp	core	
+text_renderer	tdummy	core	
+codec	textst	core	
+codec	theora	contrib	theora
+access	timecode	core	
+audio_filter	tospdif	core	
+video_filter	transform	core	
+audio_filter	trivial_channel_mixer	core	
+demux	ts	contrib	dvbpsi
+demux	tta	core	
+codec	ttml	core	
+codec	twolame	contrib	twolame
+demux	ty	core	
+access	udp	core	
+audio_filter	ugly_resampler	core	
+codec	uleaddvaudio	core	
+services_discovery	upnp	contrib	upnp
+demux	vc1	core	
+access	vcd	core	core
+access	vdr	core	
+video_output	vdummy	core	
+video_filter	vhs	core	
+visualization	visual	core	
+video_output	vmem	core	
+access	vnc	contrib	vncclient
+demux	vobsub	core	
+demux	voc	core	
+misc	vod_rtsp	core	
+codec	vorbis	contrib	vorbis
+codec	vpx	contrib	vpx
+video_splitter	wall	core	
+audio_output	wasapi	core	
+demux	wav	core	
+video_filter	wave	core	
+audio_output	waveout	core	
+codec	webvtt	core	
+video_output	wgl	no-rt	no OpenGL on RT
+control	win_hotkeys	core	
+control	win_msg	core	
+services_discovery	windrive	core	
+video_output	wingdi	core	
+video_output	winhibit	core	
+codec	x264	contrib	x264
+codec	x26410b	contrib	x264
+codec	x265	contrib	x265
+demux	xa	core	
+misc	xml	contrib	libxml2
+video_output	yuv	core	
+video_chroma	yuvp	core	
+video_chroma	yuy2_i420	core	
+video_chroma	yuy2_i422	core	
+codec	zvbi	contrib	zvbi

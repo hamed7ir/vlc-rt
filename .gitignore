@@ -1,0 +1,14 @@
+# the builds and the release files are not tracked: they are release assets
+build/
+out/
+*.obj
+*.o
+*.lib
+!compat/lib/*.lib
+*.exe
+*.dll
+*.pdb
+*.res
+*.profraw
+__pycache__/
+*.pyc

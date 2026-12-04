@@ -1,0 +1,921 @@
+From: VLC RT
+Subject: [PATCH] contrib: build vlc's libraries with clang for the msvc abi
+
+vlc's own contrib system builds every library vlc rt has, with llvm-rt 2.4 clang and the msvc static crt
+instead of mingw. the changes are inside VLCRT=1 branches (contrib/src/vlcrt/rules.mak sets it up), so a
+normal mingw build is not touched. the small source patches next to the rules are vlcrt-*.patch: ssize_t,
+asprintf, localtime_r and the like that msvc does not have.
+
+files: 38
+---
+diff --git a/contrib/src/aom/rules.mak b/contrib/src/aom/rules.mak
+index e11b63b..02289a8 100644
+--- a/contrib/src/aom/rules.mak
++++ b/contrib/src/aom/rules.mak
+@@ -18,16 +18,21 @@ aom: libaom-$(AOM_VERSION).tar.gz .sum-aom
+ 	# do not force C++17, it's not supported by older compilers we support
+ 	sed -i.orig 's,++17,++14,g' $(UNPACK_DIR)/cmake/aom_configure.cmake
+ ifndef HAVE_WINSTORE
++ifndef VLCRT
+ 	# disable Windows InitOnceBeginInitialize not compatible with XP
+ 	sed -i.orig 's,defined(_WIN32),0,' $(UNPACK_DIR)/aom_ports/aom_once.h
++endif
+ endif
+ 	$(APPLY) $(SRC)/aom/0001-Work-around-broken-Xcode-12-SDK-which-doesn-t-correc.patch
+ 	$(MOVE)
+ 
+ DEPS_aom =
++# vlc-rt: native win32 threads here, no winpthreads (mingw library)
+ ifdef HAVE_WIN32
++ifndef VLCRT
+ DEPS_aom += winpthreads $(DEPS_winpthreads)
+ endif
++endif
+ 
+ AOM_CONF := \
+ 	-DCONFIG_RUNTIME_CPU_DETECT=1 \
+diff --git a/contrib/src/aribb24/rules.mak b/contrib/src/aribb24/rules.mak
+index 16947d5..668b466 100644
+--- a/contrib/src/aribb24/rules.mak
++++ b/contrib/src/aribb24/rules.mak
+@@ -20,6 +20,9 @@ $(TARBALLS)/aribb24-$(ARIBB24_VERSION).tar.gz:
+ aribb24: aribb24-$(ARIBB24_VERSION).tar.gz .sum-aribb24
+ 	$(UNPACK)
+ 	$(APPLY) $(SRC)/aribb24/libm.patch
++ifdef VLCRT
++	$(APPLY) $(SRC)/aribb24/vlcrt-aribb24-asprintf.patch
++endif
+ 	$(call pkg_static,"src/aribb24.pc.in")
+ 	$(MOVE)
+ 
+diff --git a/contrib/src/aribb24/vlcrt-aribb24-asprintf.patch b/contrib/src/aribb24/vlcrt-aribb24-asprintf.patch
+new file mode 100644
+index 0000000..a46646e
+--- /dev/null
++++ b/contrib/src/aribb24/vlcrt-aribb24-asprintf.patch
+@@ -0,0 +1,43 @@
++--- a/src/aribb24_private.h	2026-12-02 07:28:22.512066600 -0800
+++++ b/src/aribb24_private.h	2026-12-02 07:28:22.912834000 -0800
++@@ -42,4 +42,40 @@
++ 
++ void arib_log( arib_instance_t *, const char *, ... );
++ 
+++#ifdef _MSC_VER
+++/* vlc-rt: the msvc c runtime has no asprintf/vasprintf (mingw's has) */
+++#include <stdarg.h>
+++#include <stdio.h>
+++#include <stdlib.h>
+++static inline int vasprintf( char **strp, const char *fmt, va_list ap )
+++{
+++    va_list ap2;
+++    va_copy( ap2, ap );
+++    int len = _vscprintf( fmt, ap2 );
+++    va_end( ap2 );
+++    *strp = NULL;
+++    if( len < 0 )
+++        return -1;
+++    char *buf = malloc( (size_t)len + 1 );
+++    if( buf == NULL )
+++        return -1;
+++    len = vsnprintf( buf, (size_t)len + 1, fmt, ap );
+++    if( len < 0 )
+++    {
+++        free( buf );
+++        return -1;
+++    }
+++    *strp = buf;
+++    return len;
+++}
+++static inline int asprintf( char **strp, const char *fmt, ... )
+++{
+++    va_list ap;
+++    va_start( ap, fmt );
+++    int ret = vasprintf( strp, fmt, ap );
+++    va_end( ap );
+++    return ret;
+++}
+++#endif
+++
++ #endif
+diff --git a/contrib/src/caca/rules.mak b/contrib/src/caca/rules.mak
+index a61be70..70a2127 100644
+--- a/contrib/src/caca/rules.mak
++++ b/contrib/src/caca/rules.mak
+@@ -29,6 +29,9 @@ caca: libcaca-$(CACA_VERSION).tar.gz .sum-caca
+ 	$(APPLY) $(SRC)/caca/0005-canvas-use-GetCurrentProcessId-on-Windows.patch
+ 	$(APPLY) $(SRC)/caca/0006-stubs-include-winsock2.h-to-get-htons-htonl-declarat.patch
+ 	$(APPLY) $(SRC)/caca/fb77acff9ba6bb01d53940da34fb10f20b156a23.patch
++ifdef VLCRT
++	$(APPLY) $(SRC)/caca/vlcrt-caca-ssize_t.patch
++endif
+ 	$(call pkg_static,"caca/caca.pc.in")
+ 	$(MOVE)
+ 
+diff --git a/contrib/src/caca/vlcrt-caca-ssize_t.patch b/contrib/src/caca/vlcrt-caca-ssize_t.patch
+new file mode 100644
+index 0000000..a0c09b5
+--- /dev/null
++++ b/contrib/src/caca/vlcrt-caca-ssize_t.patch
+@@ -0,0 +1,13 @@
++--- a/caca/caca_types.h	2026-12-01 18:54:04.734107500 -0800
+++++ b/caca/caca_types.h	2026-12-01 18:54:37.392803400 -0800
++@@ -52,7 +52,9 @@
++             typedef unsigned long long int uint64_t;
++ #       endif
++ #   endif
++-#   if defined _WIN64
+++#   if defined _SSIZE_T_DEFINED
+++        /* vlc-rt: ssize_t is already there (the build's sys/types.h) */
+++#   elif defined _WIN64
++         /* Win64, (u)intptr_t and size_t are present */
++         typedef int ssize_t;
++ #   else
+diff --git a/contrib/src/dvbpsi/rules.mak b/contrib/src/dvbpsi/rules.mak
+index c99b031..6e64aaa 100644
+--- a/contrib/src/dvbpsi/rules.mak
++++ b/contrib/src/dvbpsi/rules.mak
+@@ -25,6 +25,9 @@ libdvbpsi: libdvbpsi-$(DVBPSI_VERSION).tar.bz2 .sum-dvbpsi
+ 	$(APPLY) $(SRC)/dvbpsi/0002-dvbpsi_packet_push-check-adaptation-field-length.patch
+ 	$(APPLY) $(SRC)/dvbpsi/0003-dvbpsi_packet_push-check-section-pointers-field.patch
+ 	$(APPLY) $(SRC)/dvbpsi/0004-dvbpsi_packet_push-check-section-length.patch
++ifdef VLCRT
++	$(APPLY) $(SRC)/dvbpsi/vlcrt-dvbpsi-no-asprintf.patch
++endif
+ 	$(MOVE)
+ 
+ .dvbpsi: libdvbpsi
+diff --git a/contrib/src/dvbpsi/vlcrt-dvbpsi-no-asprintf.patch b/contrib/src/dvbpsi/vlcrt-dvbpsi-no-asprintf.patch
+new file mode 100644
+index 0000000..b7170f2
+--- /dev/null
++++ b/contrib/src/dvbpsi/vlcrt-dvbpsi-no-asprintf.patch
+@@ -0,0 +1,11 @@
++--- a/src/dvbpsi.c	2026-12-01 18:54:04.799010100 -0800
+++++ b/src/dvbpsi.c	2026-12-01 18:54:37.393803700 -0800
++@@ -555,7 +555,7 @@
++             va_end(ap);
++             return;
++         }
++-        int err = vsnprintf(msg, DVBPSI_MSG_SIZE, DVBPSI_MSG_FORMAT fmt, ap);
+++        int err = vsnprintf(msg, DVBPSI_MSG_SIZE, fmt, ap);
++ #endif
++         va_end(ap);
++         if (err > 0) {
+diff --git a/contrib/src/dvdnav/rules.mak b/contrib/src/dvdnav/rules.mak
+index 952d92b..72f3704 100644
+--- a/contrib/src/dvdnav/rules.mak
++++ b/contrib/src/dvdnav/rules.mak
+@@ -26,6 +26,9 @@ dvdnav: libdvdnav-$(LIBDVDNAV_VERSION).tar.bz2 .sum-dvdnav
+ 	# fix some bogus accesses
+ 	$(APPLY) $(SRC)/dvdnav/0001-Check-the-the-title-parts-read-are-available.patch
+ 	$(APPLY) $(SRC)/dvdnav/0002-Fix-access-to-title-not-found-in-array.patch
++ifdef VLCRT
++	$(APPLY) $(SRC)/dvdnav/vlcrt-dvdnav-msvc-variadic.patch
++endif
+ 	$(call pkg_static,"misc/dvdnav.pc.in")
+ 	$(MOVE)
+ 
+diff --git a/contrib/src/dvdnav/vlcrt-dvdnav-msvc-variadic.patch b/contrib/src/dvdnav/vlcrt-dvdnav-msvc-variadic.patch
+new file mode 100644
+index 0000000..5d50e8d
+--- /dev/null
++++ b/contrib/src/dvdnav/vlcrt-dvdnav-msvc-variadic.patch
+@@ -0,0 +1,22 @@
++--- a/src/dvdnav_internal.h	2026-12-01 20:21:05.510580400 -0800
+++++ b/src/dvdnav_internal.h	2026-12-01 20:21:05.706991100 -0800
++@@ -232,7 +232,7 @@
++ #define printerrf(format, args...) \
++     do { if (this) snprintf(this->err_str, MAX_ERR_LEN, format, ## args); } while (0)
++ #else
++-#ifdef _MSC_VER
+++#if defined(_MSC_VER) && _MSC_VER < 1400
++ #define printerrf(str) \
++     do { if (this) snprintf(this->err_str, MAX_ERR_LEN, str); } while (0)
++ #else
++--- a/src/read_cache.c	2026-12-01 20:21:05.521595100 -0800
+++++ b/src/read_cache.c	2026-12-01 20:21:05.706991100 -0800
++@@ -87,7 +87,7 @@
++ # if READ_CACHE_TRACE
++ #  define dprintf(fmt, ...) fprintf(MSG_OUT, "libdvdnav: %s: "fmt,  __func__ , __VA_ARGS__)
++ # else
++-#ifdef _MSC_VER
+++#if defined(_MSC_VER) && _MSC_VER < 1400
++ #  define dprintf(fmt, str) /* Nowt */
++ #else
++ #  define dprintf(fmt, ...) /* Nowt */
+diff --git a/contrib/src/gcrypt/rules.mak b/contrib/src/gcrypt/rules.mak
+index c89be90..6401a48 100644
+--- a/contrib/src/gcrypt/rules.mak
++++ b/contrib/src/gcrypt/rules.mak
+@@ -29,6 +29,10 @@ ifdef HAVE_ANDROID
+ 	sed -i.orig -e 's,#ifdef USE_NEON,#if 0 //def USE_NEON,g' $(UNPACK_DIR)/cipher/sha1.c
+ endif
+ 
++ifdef VLCRT
++	$(APPLY) $(SRC)/gcrypt/vlcrt-gcrypt-clang-mpi-inline.patch
++	$(APPLY) $(SRC)/gcrypt/vlcrt-gcrypt-win64-types.patch
++endif
+ 	$(MOVE)
+ 
+ DEPS_gcrypt = gpg-error $(DEPS_gpg-error)
+@@ -48,6 +52,13 @@ ifeq ($(ARCH),x86_64)
+ GCRYPT_CONF += --disable-asm --disable-padlock-support
+ endif
+ endif
++ifdef VLCRT
++ifeq ($(ARCH),i386)
++# vlc-rt: mpi/i386's asm pastes the symbol prefix wrong under clang (".globl _ _gcry_mpih_add_n", 12-02); x86 is
++# the server test build only, the C mpi does there
++GCRYPT_CONF += --disable-asm
++endif
++endif
+ ifdef HAVE_DARWIN_OS
+ GCRYPT_CONF += ac_cv_sys_symbol_underscore=yes
+ else
+diff --git a/contrib/src/gcrypt/vlcrt-gcrypt-clang-mpi-inline.patch b/contrib/src/gcrypt/vlcrt-gcrypt-clang-mpi-inline.patch
+new file mode 100644
+index 0000000..ffdce7d
+--- /dev/null
++++ b/contrib/src/gcrypt/vlcrt-gcrypt-clang-mpi-inline.patch
+@@ -0,0 +1,18 @@
++--- a/mpi/mpi-internal.h	2026-12-02 09:05:33.636607800 -0800
+++++ b/mpi/mpi-internal.h	2026-12-02 09:05:33.728891300 -0800
++@@ -324,7 +324,14 @@
++   typedef unsigned long USItype;
++ #endif
++ 
++-#ifdef __GNUC__
+++#if defined(__GNUC__)
+++#include "mpi-inline.h"
+++#elif defined(__clang__)
+++/* vlc-rt: clang in msvc mode (no __GNUC__); mpih-pow.c and others call these helpers. static copies here,
+++   mpi-inline.c (G10_MPI_INLINE_DECL defined empty) still emits the out-of-line ones */
+++#ifndef G10_MPI_INLINE_DECL
+++#define G10_MPI_INLINE_DECL static __inline
+++#endif
++ #include "mpi-inline.h"
++ #endif
++ 
+diff --git a/contrib/src/gcrypt/vlcrt-gcrypt-win64-types.patch b/contrib/src/gcrypt/vlcrt-gcrypt-win64-types.patch
+new file mode 100644
+index 0000000..7b83789
+--- /dev/null
++++ b/contrib/src/gcrypt/vlcrt-gcrypt-win64-types.patch
+@@ -0,0 +1,28 @@
++--- a/src/gcrypt.h.in
+++++ b/src/gcrypt.h.in
++@@ -35,8 +35,23 @@
++ 
++ #if defined _WIN32 || defined __WIN32__
++ # ifndef __GNUC__
++-  typedef long ssize_t;
++-  typedef int  pid_t;
+++/* vlc-rt: clang for the msvc abi has no __GNUC__; same widths as our compat sys/types.h (64-bit on win64) */
+++#  if !defined(_SSIZE_T_DEFINED) && !defined(ssize_t)
+++#   define _SSIZE_T_DEFINED
+++#   ifdef _WIN64
+++  typedef __int64 ssize_t;
+++#   else
+++  typedef long ssize_t;
+++#   endif
+++#  endif
+++#  if !defined(_PID_T_) && !defined(pid_t)
+++#   define _PID_T_
+++#   ifdef _WIN64
+++  typedef __int64 pid_t;
+++#   else
+++  typedef int  pid_t;
+++#   endif
+++#  endif
++ # endif /*!__GNUC__*/
++ #endif /*_WIN32*/
++ 
+diff --git a/contrib/src/gen-meson-crossfile.py b/contrib/src/gen-meson-crossfile.py
+index 469d91f..c5ff411 100644
+--- a/contrib/src/gen-meson-crossfile.py
++++ b/contrib/src/gen-meson-crossfile.py
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env python3
+ import os
++import re
+ import argparse
+ import shlex
+ 
+@@ -10,6 +11,20 @@ parser.add_argument('file', type=argparse.FileType('w', encoding='UTF-8'),
+     help="output file")
+ args = parser.parse_args()
+ 
++# vlc-rt: VLCRT set (scripts/vlc-contrib.sh) = a native windows meson run from msys make, with our clang:
++# - the compilers are "clang.exe --config=...": write them (and ar, strip) as arrays, not one program name
++# - windres is a shell script native meson can't start: VLCRT_MESON_WINDRES has the real command
++# - pkg-config is the msys one, which splits its search path at ':', so the F:/... form msys hands to
++#   native programs breaks it: pkg_config_libdir goes back to the /f/... form
++# - the static crt (/MT) like the rest of the build (meson's default for clang + lld-link is /MD)
++vlcrt = os.environ.get('VLCRT', '') != ''
++
++def _msys_path(path):
++    m = re.match(r'^([A-Za-z]):[\\/](.*)$', path)
++    if not m:
++        return path
++    return '/' + m.group(1).lower() + '/' + m.group(2).replace('\\', '/')
++
+ # Helper to add env variable value to crossfile
+ def _add_environ_val(meson_key, env_key):
+     env_value = os.environ.get(env_key, '')
+@@ -26,20 +41,39 @@ args.file.write("# Automatically generated by contrib makefile\n")
+ 
+ # Binaries section
+ args.file.write("\n[binaries]\n")
+-_add_environ_val('c', 'CC')
+-_add_environ_val('cpp', 'CXX')
+-if os.environ.get('HOST_SYSTEM') == 'darwin':
+-    _add_environ_val('objc', 'OBJC')
+-    _add_environ_val('objcpp', 'OBJCXX')
+-_add_environ_val('ar', 'AR')
+-_add_environ_val('strip', 'STRIP')
+-_add_environ_val('pkgconfig', 'PKG_CONFIG')
+-_add_environ_val('windres', 'WINDRES')
++if vlcrt:
++    _add_environ_arr('c', 'CC')
++    _add_environ_arr('cpp', 'CXX')
++    _add_environ_arr('ar', 'AR')
++    _add_environ_arr('strip', 'STRIP')
++    pkgconfig = os.environ.get('PKG_CONFIG', '')
++    if not pkgconfig.lower().endswith('.exe') and os.path.exists(pkgconfig + '.exe'):
++        pkgconfig += '.exe'
++    args.file.write("pkgconfig = '{}'\n".format(pkgconfig))
++    _add_environ_arr('windres', 'VLCRT_MESON_WINDRES')
++else:
++    _add_environ_val('c', 'CC')
++    _add_environ_val('cpp', 'CXX')
++    if os.environ.get('HOST_SYSTEM') == 'darwin':
++        _add_environ_val('objc', 'OBJC')
++        _add_environ_val('objcpp', 'OBJCXX')
++    _add_environ_val('ar', 'AR')
++    _add_environ_val('strip', 'STRIP')
++    _add_environ_val('pkgconfig', 'PKG_CONFIG')
++    _add_environ_val('windres', 'WINDRES')
+ 
+ # Properties section
+ args.file.write("\n[properties]\n")
+ args.file.write("needs_exe_wrapper = true\n")
+-_add_environ_val('pkg_config_libdir', 'PKG_CONFIG_LIBDIR')
++if vlcrt:
++    libdirs = [p for p in os.environ.get('PKG_CONFIG_LIBDIR', '').split(';') if p]
++    args.file.write("pkg_config_libdir = '{}'\n".format(':'.join(_msys_path(p) for p in libdirs)))
++else:
++    _add_environ_val('pkg_config_libdir', 'PKG_CONFIG_LIBDIR')
++
++if vlcrt:
++    args.file.write("\n[built-in options]\n")
++    args.file.write("b_vscrt = 'mt'\n")
+ 
+ # Host machine section
+ args.file.write("\n[host_machine]\n")
+diff --git a/contrib/src/gnutls/rules.mak b/contrib/src/gnutls/rules.mak
+index dce11fc..2d58316 100644
+--- a/contrib/src/gnutls/rules.mak
++++ b/contrib/src/gnutls/rules.mak
+@@ -51,6 +51,11 @@ gnutls: gnutls-$(GNUTLS_VERSION).tar.xz .sum-gnutls
+ 	$(APPLY) $(SRC)/gnutls/0001-Fix-CRAU_MAYBE_UNUSED-definition-for-old-compilers.patch
+ 	# use CreateFile2 in Win8 as CreateFileW is forbidden in UWP
+ 	$(APPLY) $(SRC)/gnutls/0001-Use-CreateFile2-in-UWP-builds.patch
++ifdef VLCRT
++	# vlc-rt: ssize_t for msvc consumers of gnutls.h (cmake builds like srt and vncclient do not see our
++	# compat sys/types.h)
++	$(APPLY) $(SRC)/gnutls/vlcrt-gnutls-ssize_t.patch
++endif
+ 
+ 	$(MOVE)
+ 
+diff --git a/contrib/src/gnutls/vlcrt-gnutls-ssize_t.patch b/contrib/src/gnutls/vlcrt-gnutls-ssize_t.patch
+new file mode 100644
+index 0000000..9ae8a98
+--- /dev/null
++++ b/contrib/src/gnutls/vlcrt-gnutls-ssize_t.patch
+@@ -0,0 +1,18 @@
++--- a/lib/includes/gnutls/gnutls.h.in
+++++ b/lib/includes/gnutls/gnutls.h.in
++@@ -38,6 +38,15 @@
++
++ /* Get ssize_t. */
++ #include <sys/types.h>
+++#if defined(_MSC_VER) && !defined(_SSIZE_T_DEFINED) && !defined(ssize_t)
+++/* vlc-rt: the msvc sys/types.h has no ssize_t; cmake consumers (srt, vncclient) do not see our compat one */
+++#define _SSIZE_T_DEFINED
+++#ifdef _WIN64
+++typedef __int64 ssize_t;
+++#else
+++typedef long ssize_t;
+++#endif
+++#endif
++
++ /* Get size_t. */
++ #include <stddef.h>
+diff --git a/contrib/src/goom/rules.mak b/contrib/src/goom/rules.mak
+index cf11baf..f3b0163 100644
+--- a/contrib/src/goom/rules.mak
++++ b/contrib/src/goom/rules.mak
+@@ -22,8 +22,15 @@ goom: goom-$(GOOM_VERSION)-src.tar.gz .sum-goom
+ 	$(APPLY) $(SRC)/goom/goom2k4-noxmmx.patch
+ 	$(APPLY) $(SRC)/goom/goom2k4-xmmslibdir.patch
+ ifdef HAVE_WIN32
++ifdef VLCRT
++# vlc-rt: configure.in and this patch's configure.in hunks have CRLF ends, msys patch refuses them ("different
++# line endings"): both to LF
++	cd $(UNPACK_DIR) && sed -i 's/\r$$//' configure.in
++	sed 's/\r$$//' $(SRC)/goom/goom2k4-0-win32.patch | (cd $(UNPACK_DIR) && patch -fp1)
++else
+ 	$(APPLY) $(SRC)/goom/goom2k4-0-win32.patch
+ endif
++endif
+ ifdef HAVE_MACOSX
+ 	$(APPLY) $(SRC)/goom/goom2k4-osx.patch
+ endif
+diff --git a/contrib/src/gpg-error/rules.mak b/contrib/src/gpg-error/rules.mak
+index 0e4497a..b1d08e6 100644
+--- a/contrib/src/gpg-error/rules.mak
++++ b/contrib/src/gpg-error/rules.mak
+@@ -40,6 +40,10 @@ libgpg-error: libgpg-error-$(GPGERROR_VERSION).tar.bz2 .sum-gpg-error
+ 	sed -i.orig -e 's/SetEnvironmentVariable /SetEnvironmentVariableA /g' $(UNPACK_DIR)/src/sysutils.c
+ 	sed -i.orig -e 's/GetEnvironmentVariable /GetEnvironmentVariableA /g' $(UNPACK_DIR)/src/sysutils.c
+ 	sed -i.orig -e 's/GetModuleHandle /GetModuleHandleA /g' $(UNPACK_DIR)/src/w32-gettext.c
++ifdef VLCRT
++	# vlc-rt: msvc has __FUNCTION__ too; without this visibility.c calls the 4-argument _gpgrt__log_assert with 3
++	sed -i.orig -e '/#undef GPGRT_HAVE_MACRO_FUNCTION/{n;s/#if _GPG_ERR_GCC_VERSION >= 20500/#if _GPG_ERR_GCC_VERSION >= 20500 || defined(_MSC_VER)/}' $(UNPACK_DIR)/src/gpg-error.h.in
++endif
+ 
+ 	$(MOVE)
+ 
+diff --git a/contrib/src/libmpeg2/rules.mak b/contrib/src/libmpeg2/rules.mak
+index 597a20d..684e92d 100644
+--- a/contrib/src/libmpeg2/rules.mak
++++ b/contrib/src/libmpeg2/rules.mak
+@@ -25,6 +25,13 @@ libmpeg2: libmpeg2-$(LIBMPEG2_VERSION).tar.gz .sum-libmpeg2
+ 	$(MOVE)
+ 
+ LIBMPEG2_CONF := --without-x --disable-sdl
++ifdef VLCRT
++ifeq ($(findstring arm,$(ARCH)),)
++# vlc-rt: clang in msvc mode is not "GCC" to autoconf, so configure skips the block that sets arm_conditional=false;
++# the empty variable made AM_CONDITIONAL(ARCH_ARM) true and x86 assembled the arm .S file (12-02)
++LIBMPEG2_CONF += arm_conditional=false
++endif
++endif
+ 
+ .libmpeg2: libmpeg2
+ 	$(REQUIRE_GPL)
+diff --git a/contrib/src/librist/rules.mak b/contrib/src/librist/rules.mak
+index d0e3648..3deb271 100644
+--- a/contrib/src/librist/rules.mak
++++ b/contrib/src/librist/rules.mak
+@@ -8,6 +8,9 @@ PKGS += librist
+ endif
+ 
+ DEPS_librist =
++# vlc-rt: winpthreads like upstream. 12-02: with have_mingw_pthreads=false librist compiles its own pthread shim
++# (pthread_create, pthread_mutex_*, ...), and libvlc.dll links winpthreads anyway (upnp, zvbi, aom, gnutls,
++# openjpeg, protobuf): duplicate symbols
+ ifdef HAVE_WIN32
+ DEPS_librist += winpthreads $(DEPS_winpthreads)
+ endif
+diff --git a/contrib/src/live555/rules.mak b/contrib/src/live555/rules.mak
+index 580020c..0c83d33 100644
+--- a/contrib/src/live555/rules.mak
++++ b/contrib/src/live555/rules.mak
+@@ -65,7 +65,12 @@ live555: $(LIVE555_FILE) .sum-live555
+ 	$(UNPACK)
+ 
+ 	# Change permissions to patch and sed the source
++ifdef VLCRT
++	# vlc-rt: msys chmod -R returns 1 on native symlinks (COPYING -> ../COPYING); the files are writable anyway
++	-chmod -R u+w $(UNPACK_DIR)
++else
+ 	chmod -R u+w $(UNPACK_DIR)
++endif
+ 	# Remove hardcoded cc, c++, ar variables
+ 	sed -e 's%C_COMPILER%#C_COMPILER%' -e 's%CPLUSPLUS_COMPILER%#CPLUSPLUS_COMPILER%' -e 's%LIBRARY_LINK%#LIBRARY_LINK%' -i.orig $(UNPACK_DIR)/config.$(LIVE_TARGET)
+ 	# Use CXXFLAGS when compiling C++ code
+@@ -108,6 +113,13 @@ endif
+ 
+ LIVE555_ENV := $(HOSTVARS) C_COMPILER=$(CC) CPLUSPLUS_COMPILER=$(CXX) LIBRARY_LINK="$(AR) cr " \
+ 	PREFIX=$(PREFIX) DESTDIR= LIBDIR=$(PREFIX)/lib EXTRA_CFLAGS="$(LIVE_EXTRA_CFLAGS)"
++ifdef VLCRT
++# vlc-rt: live555 takes EXTRA_CFLAGS only: our CPPFLAGS (compat sys/time.h and the rest) go in there
++LIVE_EXTRA_CFLAGS += $(CPPFLAGS)
++# vlc-rt: our CC is "clang.exe --config=...": unquoted, make takes --config for an option of its own
++LIVE555_ENV := $(HOSTVARS) C_COMPILER="$(CC)" CPLUSPLUS_COMPILER="$(CXX)" LIBRARY_LINK="$(AR) cr " \
++	PREFIX=$(PREFIX) DESTDIR= LIBDIR=$(PREFIX)/lib EXTRA_CFLAGS="$(LIVE_EXTRA_CFLAGS)"
++endif
+ 
+ .live555: BUILD_DIR=$<
+ .live555: live555
+diff --git a/contrib/src/lua/rules.mak b/contrib/src/lua/rules.mak
+index a742754..0d641fa 100644
+--- a/contrib/src/lua/rules.mak
++++ b/contrib/src/lua/rules.mak
+@@ -74,11 +74,18 @@ endif
+ 	$(MOVE)
+ 
+ .lua: lua
++ifdef VLCRT
++# vlc-rt (clang, msvc abi): the static library only. the mingw target links lua51.dll with gnu ld options,
++# and the lua/luac programs of the target are not needed (luac is the build machine's, below).
++	$(HOSTVARS_PIC) $(MAKE) -C $< -C src liblua.a
++	$(HOSTVARS) $(MAKE) -C $< install INSTALL_TOP="$(PREFIX)" INSTALL_EXEC=true
++else
+ 	$(HOSTVARS_PIC) $(MAKE) -C $< $(LUA_TARGET)
+ ifdef HAVE_WIN32
+ 	$(HOSTVARS) $(MAKE) -C $< -C src liblua.a
+ endif
+ 	$(HOSTVARS) $(MAKE) -C $< install INSTALL_TOP="$(PREFIX)"
++endif
+ ifdef HAVE_WIN32
+ 	cd $< && $(RANLIB) "$(PREFIX)/lib/liblua.a"
+ endif
+@@ -104,7 +111,16 @@ luac: lua-$(LUA_VERSION).tar.gz .sum-luac
+ 	$(MOVE)
+ 
+ .luac: luac
++ifdef VLCRT
++# vlc-rt: the build machine's compiler is BUILDCC (clang, x64 windows, msvc abi): no gcc, no ar, no strip, no
++# libm. luac-32bits.patch makes its bytecode the 32-bit layout the arm32 liblua reads.
++	$(MAKE) -C $< generic CC="$(BUILDCC)" AR="$(AR) rcu" RANLIB="$(RANLIB)" LIBS=
++	mkdir -p -- $(BUILDBINDIR)
++	cp -- $</src/luac $(BUILDBINDIR)/$(HOST)-luac
++	cp -- $</src/luac $(BUILDBINDIR)/$(HOST)-luac.exe
++else
+ 	$(LUACVARS) $(MAKE) -C $< generic
+ 	mkdir -p -- $(BUILDBINDIR)
+ 	install -m 0755 -s -- $</src/luac $(BUILDBINDIR)/$(HOST)-luac
++endif
+ 	touch $@
+diff --git a/contrib/src/main.mak b/contrib/src/main.mak
+index 01041fe..0b67897 100644
+--- a/contrib/src/main.mak
++++ b/contrib/src/main.mak
+@@ -519,7 +519,15 @@ ifdef HAVE_CROSS_COMPILE
+ # generated crossfile, so everything should work as
+ # expected.
+ MESONFLAGS += --cross-file $(abspath crossfile.meson)
+-MESON = env -i PATH="$(PREFIX)/bin:$(PATH)" PKG_CONFIG_LIBDIR="$(PKG_CONFIG_LIBDIR)" \
++ifdef VLCRT
++# vlc-rt: env -i also drops what our clang (msvc abi) needs: INCLUDE and LIB (the MSVC + SDK paths), TMP/TEMP,
++# SYSTEMROOT. fribidi needs a build machine compiler: CC_FOR_BUILD (x64 clang, x64 libraries first).
++MESON_VLCRT_ENV = INCLUDE="$(INCLUDE)" LIB="$(LIB)" TMP="$(TMP)" TEMP="$(TEMP)" SYSTEMROOT="$(SYSTEMROOT)"
++ifneq ($(VLCRT_CC_FOR_BUILD),)
++MESON_VLCRT_ENV += CC_FOR_BUILD="$(VLCRT_CC_FOR_BUILD)"
++endif
++endif
++MESON = env -i PATH="$(PREFIX)/bin:$(PATH)" $(MESON_VLCRT_ENV) PKG_CONFIG_LIBDIR="$(PKG_CONFIG_LIBDIR)" \
+ 	PKG_CONFIG_PATH="$(PKG_CONFIG_PATH)" \
+ 	meson -Dpkg_config_path="$(PKG_CONFIG_PATH)" \
+ 	$(MESONFLAGS)
+diff --git a/contrib/src/mingw64/rules.mak b/contrib/src/mingw64/rules.mak
+index 451b528..ae673d9 100644
+--- a/contrib/src/mingw64/rules.mak
++++ b/contrib/src/mingw64/rules.mak
+@@ -69,9 +69,14 @@ mingw64: mingw-w64-v$(MINGW64_VERSION).tar.bz2 .sum-mingw64
+ .sum-winpthreads: .sum-mingw64
+ 	touch $@
+ 
++ifdef VLCRT
++# vlc-rt: thread.c calls _ReadWriteBarrier() without <intrin.h>; the sdk's winnt.h declares it for arm, not x86
++WINPTHREADS_VLCRT_CONF := "CFLAGS=$(CFLAGS) -include intrin.h"
++endif
++
+ .winpthreads: mingw64
+ 	$(MAKEBUILDDIR)
+-	$(MAKECONFDIR)/mingw-w64-libraries/winpthreads/configure $(HOSTCONF)
++	$(MAKECONFDIR)/mingw-w64-libraries/winpthreads/configure $(HOSTCONF) $(WINPTHREADS_VLCRT_CONF)
+ 	+$(MAKEBUILD)
+ 	+$(MAKEBUILD) install
+ 	touch $@
+diff --git a/contrib/src/mysofa/rules.mak b/contrib/src/mysofa/rules.mak
+index cdd4a81..3660e40 100644
+--- a/contrib/src/mysofa/rules.mak
++++ b/contrib/src/mysofa/rules.mak
+@@ -8,9 +8,12 @@ PKGS_FOUND += mysofa
+ endif
+ 
+ DEPS_mysofa += zlib $(DEPS_zlib)
++# vlc-rt: native win32 threads here, no winpthreads (mingw library)
+ ifdef HAVE_WIN32
++ifndef VLCRT
+ DEPS_mysofa += winpthreads $(DEPS_winpthreads)
+ endif
++endif
+ 
+ $(TARBALLS)/libmysofa-$(MYSOFA_VERSION).tar.gz:
+ 	$(call download_pkg,$(MYSOFA_URL),mysofa)
+@@ -21,6 +24,10 @@ mysofa: libmysofa-$(MYSOFA_VERSION).tar.gz .sum-mysofa
+ 	$(UNPACK)
+ 	$(APPLY) $(SRC)/mysofa/0001-Only-link-with-MATH-library-if-it-s-found.patch
+ 	$(APPLY) $(SRC)/mysofa/0002-Only-link-with-ZLib-library-if-it-s-found.patch
++ifdef VLCRT
++	# vlc-rt: share/default.sofa is a symlink; with MSYS=winsymlinks:lnk it is a shortcut native cmake can't install
++	cd $(UNPACK_DIR)/share && rm -f default.sofa && cp MIT_KEMAR_normal_pinna.sofa default.sofa
++endif
+ 	$(call pkg_static,"libmysofa.pc.cmake")
+ 	$(MOVE)
+ 
+diff --git a/contrib/src/nfs/rules.mak b/contrib/src/nfs/rules.mak
+index 67694a9..b9a9df3 100644
+--- a/contrib/src/nfs/rules.mak
++++ b/contrib/src/nfs/rules.mak
+@@ -30,6 +30,12 @@ nfs: libnfs-$(NFS_VERSION).tar.gz .sum-nfs
+ 	$(APPLY) $(SRC)/nfs/0007-tls-add-support-for-kernel-without-TLS_1_3_VERSION.patch
+ 	$(APPLY) $(SRC)/nfs/0008-tls-define-TLS_RX-if-it-s-missing.patch
+ 	$(APPLY) $(SRC)/nfs/0009-win32-stop-read-loop-when-transport-replaced.patch
++ifdef VLCRT
++	# vlc-rt: libnfs tests WIN32, which gcc/mingw predefines and clang in msvc mode does not. its own build gets
++	# -DWIN32 (scripts/vlc-contrib.sh); the public headers test _WIN32, so vlc's nfs module sees the same
++	# declarations (nfs_stat with __stat64, caddr_t, winsock2)
++	sed -i.orig -e 's/^#ifdef WIN32$$/#ifdef _WIN32/' -e 's/defined(WIN32)/defined(_WIN32)/g' $(UNPACK_DIR)/include/nfsc/libnfs.h $(UNPACK_DIR)/include/nfsc/libnfs-zdr.h
++endif
+ 	$(MOVE)
+ 
+ .nfs: nfs toolchain.cmake
+diff --git a/contrib/src/png/rules.mak b/contrib/src/png/rules.mak
+index a8f3224..aa4ff62 100644
+--- a/contrib/src/png/rules.mak
++++ b/contrib/src/png/rules.mak
+@@ -46,4 +46,15 @@ endif
+ 	$(HOSTVARS_CMAKE) $(CMAKE) $(PNG_CONF)
+ 	+$(CMAKEBUILD)
+ 	$(CMAKEINSTALL)
++ifdef VLCRT
++# vlc-rt: for msvc (WIN32 and not MINGW) libpng's cmake install leaves out the .pc files and the plain library
++# name; vlc and the other contribs look for libpng.pc / -lpng16
++	cp -f "$(PREFIX)/lib/libpng16_static.lib" "$(PREFIX)/lib/png16.lib"
++	cp -f "$(PREFIX)/lib/libpng16_static.lib" "$(PREFIX)/lib/png.lib"
++	mkdir -p "$(PREFIX)/lib/pkgconfig"
++	sed -e 's#@prefix@#$(PREFIX)#' -e 's#@exec_prefix@#$${prefix}#' -e 's#@libdir@#$${exec_prefix}/lib#' \
++		-e 's#@includedir@#$${prefix}/include#' -e 's#@PNGLIB_MAJOR@@PNGLIB_MINOR@#16#g' \
++		-e 's#@PNGLIB_VERSION@#$(PNG_VERSION)#' -e 's#@LIBS@##' $</libpng.pc.in > "$(PREFIX)/lib/pkgconfig/libpng16.pc"
++	cp -f "$(PREFIX)/lib/pkgconfig/libpng16.pc" "$(PREFIX)/lib/pkgconfig/libpng.pc"
++endif
+ 	touch $@
+diff --git a/contrib/src/protobuf/rules.mak b/contrib/src/protobuf/rules.mak
+index 65c7ce4..cabbfe0 100644
+--- a/contrib/src/protobuf/rules.mak
++++ b/contrib/src/protobuf/rules.mak
+@@ -30,6 +30,10 @@ protobuf: protobuf-$(PROTOBUF_VERSION)-cpp.tar.gz .sum-protobuf
+ 	sed -i.orig -e 's,include(protoc,#include(protoc,' $(UNPACK_DIR)/cmake/CMakeLists.txt
+ 	# force include <algorithm>
+ 	sed -i.orig 's,#ifdef _MSC_VER,#if 1,' "$(UNPACK_DIR)/src/google/protobuf/repeated_field.h"
++ifdef VLCRT
++	# vlc-rt: the msvc stl has no hash_compare any more (stdext hash_map is gone): the generic c++11 hash path
++	sed -i.orig 's,^#elif defined(_MSC_VER) \&\& !defined(_STLPORT_VERSION)$$,#elif 0,' "$(UNPACK_DIR)/src/google/protobuf/stubs/hash.h"
++endif
+ 	$(MOVE)
+ 
+ .protobuf: protobuf toolchain.cmake
+diff --git a/contrib/src/regex/rules.mak b/contrib/src/regex/rules.mak
+index 158c7e6..736a965 100644
+--- a/contrib/src/regex/rules.mak
++++ b/contrib/src/regex/rules.mak
+@@ -16,6 +16,10 @@ regex: regex-$(REGEX_VERSION).tar.gz .sum-regex
+ 	$(UNPACK)
+ 	$(APPLY) $(SRC)/regex/no-docs.patch
+ 	$(APPLY) $(SRC)/regex/decls.patch
++ifdef VLCRT
++	# vlc-rt: regex.c calls alloca without a header; msvc declares it in malloc.h (its configure ignores CPPFLAGS)
++	sed -i.orig -e '1i #define STDC_HEADERS 1' -e '1i #include <malloc.h>' $(UNPACK_DIR)/regex.c
++endif
+ 	$(MOVE)
+ 
+ .regex: regex
+diff --git a/contrib/src/shout/rules.mak b/contrib/src/shout/rules.mak
+index c351139..50eb98a 100644
+--- a/contrib/src/shout/rules.mak
++++ b/contrib/src/shout/rules.mak
+@@ -37,6 +37,11 @@ libshout: libshout-$(SHOUT_VERSION).tar.gz .sum-shout
+ 	$(APPLY) $(SRC)/shout/0001-Add-cast-on-setsockopt-call.patch
+ 
+ 	$(call pkg_static,"shout.pc.in")
++ifdef VLCRT
++	# vlc-rt: the sdk's minwindef.h defines WIN32, so shout.h took the msvc branch and wanted libshout's old
++	# os.h (not installed; its int ssize_t clashes with ours). clang in msvc mode does not need it
++	sed -i.orig -e 's,!defined(__MINGW32__)$$,!defined(__MINGW32__) \&\& !defined(__clang__),' $(UNPACK_DIR)/include/shout/shout.h.in
++endif
+ 	$(MOVE)
+ 
+ DEPS_shout = ogg $(DEPS_ogg) theora $(DEPS_theora) speex $(DEPS_speex)
+diff --git a/contrib/src/srt/rules.mak b/contrib/src/srt/rules.mak
+index c906679..a541d03 100644
+--- a/contrib/src/srt/rules.mak
++++ b/contrib/src/srt/rules.mak
+@@ -23,9 +23,12 @@ PKGS_FOUND += srt
+ endif
+ 
+ DEPS_srt = gnutls $(DEPS_gnutls)
++# vlc-rt: C++11 std::thread sync (ENABLE_STDCXX_SYNC), no winpthreads
+ ifdef HAVE_WIN32
++ifndef VLCRT
+ DEPS_srt += winpthreads $(DEPS_winpthreads)
+ endif
++endif
+ 
+ $(TARBALLS)/srt-$(SRT_VERSION).tar.gz:
+ 	$(call download_pkg,$(SRT_URL),srt)
+@@ -39,6 +42,9 @@ srt: srt-$(SRT_VERSION).tar.gz .sum-srt
+ 	$(MOVE)
+ 
+ SRT_CONF := -DENABLE_SHARED=OFF -DUSE_ENCLIB=gnutls -DENABLE_CXX11=OFF -DENABLE_APPS=OFF
++ifdef VLCRT
++SRT_CONF += -DENABLE_CXX11=ON -DENABLE_STDCXX_SYNC=ON -DHAVE_PTHREAD_ATFORK=0
++endif
+ 
+ .srt: srt toolchain.cmake
+ 	$(CMAKECLEAN)
+diff --git a/contrib/src/upnp/rules.mak b/contrib/src/upnp/rules.mak
+index ccd4deb..90475b5 100644
+--- a/contrib/src/upnp/rules.mak
++++ b/contrib/src/upnp/rules.mak
+@@ -44,6 +44,16 @@ ifdef HAVE_IOS
+ endif
+ 	$(APPLY) $(SRC)/upnp/0001-Don-t-assume-strndup-to-be-missing-on-Windows.patch
+ 	$(APPLY) $(SRC)/upnp/0001-Do-not-use-missing-OnLinkPrefixLength-when-compiling.patch
++ifdef VLCRT
++	# vlc-rt: UPNP_INLINE and PRIz* only for gcc, borland or pupnp's own msvc projects: clang in msvc mode takes
++	# the msvc branch (also in the installed header vlc's upnp module includes)
++	sed -i.orig 's,^\([[:space:]]*\)#ifdef UPNP_USE_MSVCPP$$,\1#if defined(UPNP_USE_MSVCPP) || (defined(_MSC_VER) \&\& !defined(__GNUC__)),' $(UNPACK_DIR)/upnp/inc/UpnpGlobal.h
++	# vlc-rt: ssize_t (UpnpStdInt.h) the same way, as long like the sdk's SSIZE_T and our compat sys/types.h
++	sed -i.orig -e 's,^\([[:space:]]*\)#ifdef UPNP_USE_MSVCPP$$,\1#if (defined(UPNP_USE_MSVCPP) || (defined(_MSC_VER) \&\& !defined(__GNUC__))) \&\& !defined(_SSIZE_T_DEFINED),' -e '/no ssize_t defined for VC/a #define _SSIZE_T_DEFINED' -e 's,typedef int32_t ssize_t;,typedef long ssize_t;,' $(UNPACK_DIR)/upnp/inc/UpnpStdInt.h
++	# vlc-rt: with _MSC_VER (clang in msvc mode too) UpnpGlobal.h marks every function dllimport unless
++	# UPNP_STATIC_LIB is set; ours is static only, so the header sets it (vlc's upnp module, 12-02 link errors)
++	sed -i.orig3 -e '1i #ifndef UPNP_STATIC_LIB' -e '1i #define UPNP_STATIC_LIB 1 /* vlc-rt: static library only */' -e '1i #endif' $(UNPACK_DIR)/upnp/inc/UpnpGlobal.h
++endif
+ 	$(MOVE)
+ 
+ .upnp: upnp toolchain.cmake
+diff --git a/contrib/src/vlcrt/rules.mak b/contrib/src/vlcrt/rules.mak
+new file mode 100644
+index 0000000..79a0aa0
+--- /dev/null
++++ b/contrib/src/vlcrt/rules.mak
+@@ -0,0 +1,12 @@
++# vlc-rt (VLCRT=1, set by scripts/vlc-contrib.sh): packages this build must never make, even as a dependency
++# - ffmpeg, dav1d, postproc: ours (the ffmpeg-rt build) are in the prefix already (chromaprint depends on ffmpeg)
++# - alloweduwp: mingw-w64 headers for UWP builds (fileapi.h, winbase.h, ...); installed into the prefix they would
++#   shadow the Windows SDK's for every later package (gnutls and ssh2 depend on it)
++# - the other mingw-w64 header packages, same reason: d3d11 (WIDL d3d11*.h + dxgi*.h), mingw12-fixes (strmif.h),
++#   mingw11-fixes, d3d9, dxva, dxvahd, dxva_x86, mft10. 12-02: chromaprint's $(DEPS_ffmpeg) pulled d3d11 and
++#   mingw12-fixes in although ffmpeg is "found"; their headers want mingw's WINBOOL and broke vlc's dshow/d3d11
++#   modules. the Windows SDK has all of these
++ifdef VLCRT
++PKGS_FOUND += ffmpeg dav1d postproc alloweduwp
++PKGS_FOUND += d3d11 d3d9 mingw11-fixes mingw12-fixes dxva dxvahd dxva_x86 mft10
++endif
+diff --git a/contrib/src/vncclient/rules.mak b/contrib/src/vncclient/rules.mak
+index 4b19278..565ec3e 100644
+--- a/contrib/src/vncclient/rules.mak
++++ b/contrib/src/vncclient/rules.mak
+@@ -26,6 +26,13 @@ vncclient: LibVNCServer-$(VNCCLIENT_VERSION).tar.gz .sum-vncclient
+ 	$(APPLY) $(SRC)/vncclient/0001-libvncclient-tls_gnutls-Fix-gnutls_transport_set_err.patch
+ 	$(APPLY) $(SRC)/vncclient/0002-CMake-Fix-the-include-guards-in-rfbconfig.h.patch
+ 	$(call pkg_static,"src/libvncclient/libvncclient.pc.cmakein")
++ifdef VLCRT
++	# vlc-rt: the public headers test WIN32, which clang in msvc mode does not define (only _WIN32)
++	sed -i.orig -e 's,^\(#[[:space:]]*ifdef[[:space:]][[:space:]]*\)WIN32\b,\1_WIN32,' -e 's,defined(WIN32),defined(_WIN32),g' $(UNPACK_DIR)/include/rfb/*.h
++	# vlc-rt: rfbconfig.h typedefs pid_t as int when cmake finds none (msvc has none). 64-bit windows has a 64-bit
++	# pid_t (our compat sys/types.h, gcrypt.h): the same guard and width as theirs (12-03, x64)
++	sed -i.orig -e 's,^typedef int pid_t;$$,#ifndef _PID_T_\n#define _PID_T_\n#ifdef _WIN64\ntypedef __int64 pid_t;\n#else\ntypedef int pid_t;\n#endif\n#endif,' $(UNPACK_DIR)/include/rfb/rfbconfig.h.cmakein
++endif
+ 	$(MOVE)
+ 
+ DEPS_vncclient = gcrypt $(DEPS_gcrypt) zlib $(DEPS_zlib) jpeg $(DEPS_jpeg) gnutls $(DEPS_gnutls)
+diff --git a/contrib/src/vpx/rules.mak b/contrib/src/vpx/rules.mak
+index 58a1b40..2754f64 100644
+--- a/contrib/src/vpx/rules.mak
++++ b/contrib/src/vpx/rules.mak
+@@ -37,16 +37,24 @@ endif
+ 	$(APPLY) $(SRC)/vpx/libvpx-remove-bitcode.patch
+ 	$(APPLY) $(SRC)/vpx/0001-fix-compilation-with-Apple-Clang-13.patch
+ 	# make sure we can build when targetting Windows XP
++ifndef VLCRT
+ 	$(APPLY) $(SRC)/vpx/0001-force-detection-of-pthread-on-Windows.patch
++else
++	# vlc-rt: win32 threads even when winpthreads is in the prefix (zvbi and upnp need it)
++	sed -i.orig 's,check_header pthread.h \&\& check_lib -lpthread <<EOF,false <<EOF,' $(UNPACK_DIR)/configure
++endif
+ 	# do not force C++17, it's not supported by older compilers we support
+ 	sed -i.orig 's,++17,++14,g' $(UNPACK_DIR)/configure
+ 	$(MOVE)
+ 
+ DEPS_vpx =
+ 
++# vlc-rt: native win32 threads here, no winpthreads (mingw library)
+ ifdef HAVE_WIN32
++ifndef VLCRT
+ DEPS_vpx += winpthreads $(DEPS_winpthreads)
+ endif
++endif
+ 
+ ifdef HAVE_CROSS_COMPILE
+ VPX_CROSS := $(HOST)-
+@@ -173,6 +181,13 @@ endif
+ 
+ # Always enable debug symbols, we strip in the final executables if needed
+ VPX_CONF += --enable-debug
++ifdef VLCRT
++ifneq ($(filter $(ARCH),i386 x86_64),)
++# vlc-rt: with debug, libvpx's configure adds yasm's "-g cv8" for win32/win64 asm; our assembler is nasm, which
++# takes cv8 for a second input file (12-02 x86, 12-03 x64)
++VPX_CONF := $(filter-out --enable-debug,$(VPX_CONF))
++endif
++endif
+ 
+ ifdef HAVE_ANDROID
+ # Starting NDK19, standalone toolchains are deprecated and gcc is not shipped.
+diff --git a/contrib/src/x264/rules.mak b/contrib/src/x264/rules.mak
+index 7d6df0f..4f6b6d4 100644
+--- a/contrib/src/x264/rules.mak
++++ b/contrib/src/x264/rules.mak
+@@ -29,7 +29,8 @@ X264CONF = \
+ ifndef HAVE_WIN32
+ X264CONF += --enable-pic
+ else
+-ifdef HAVE_WINSTORE
++# vlc-rt: x264's own win32 threads (as for winstore), no winpthreads
++ifneq ($(HAVE_WINSTORE)$(VLCRT),)
+ X264CONF += --enable-win32thread
+ else
+ X264CONF += --disable-win32thread
+@@ -77,6 +78,11 @@ x264 x26410b: %: x264-$(X264_VERSION).tar.xz .sum-%
+ 	$(APPLY) $(SRC)/x264/x264-winstore.patch
+ 	$(APPLY) $(SRC)/x264/0001-osdep-use-direct-path-to-internal-x264.h.patch
+ 	$(APPLY) $(SRC)/x264/0001-configure-set-_FILE_OFFSET_BITS-to-detect-fseeko.patch
++ifdef VLCRT
++	# vlc-rt: x264's configure takes our clang for gcc and gives the x64 link GNU ld's --image-base; lld-link
++	# reads the address for an input file, so the compiler check fails (12-03, x64)
++	sed -i -e 's/ -Wl,--image-base,0x1[48]0000000//' $(UNPACK_DIR)/configure
++endif
+ 	$(MOVE)
+ 
+ .x264: x264
+diff --git a/contrib/src/x265/rules.mak b/contrib/src/x265/rules.mak
+index 902c459..a114ab7 100644
+--- a/contrib/src/x265/rules.mak
++++ b/contrib/src/x265/rules.mak
+@@ -34,6 +34,13 @@ x265: x265_$(X265_VERSION).tar.gz .sum-x265
+ 	$(APPLY) $(SRC)/x265/0010-CMake-allow-lpthread-in-the-pkg-config-file.patch
+ 	$(APPLY) $(SRC)/x265/0012-CMake-also-use-the-arch-flag-when-cross-compiling-ar.patch
+ 	$(APPLY) $(SRC)/x265/0001-Work-around-broken-Xcode-12-SDK-which-doesn-t-correc.patch
++ifdef VLCRT
++	# vlc-rt: x265 forces -std=gnu++98 for gcc-style compilers; the msvc stl needs c++14
++	sed -i.orig 's,add_definitions(-std=gnu++98),add_definitions(-std=gnu++14),' $(UNPACK_DIR)/source/CMakeLists.txt
++	# the _mm_empty() branch is for cl.exe on x86 only: arm has no mmx, and clang allows the intrinsic only with the
++	# mmx target feature (12-02 x86). clang takes x265's own cpu_emms (nasm on x86, a C stub on arm), like gcc
++	sed -i.orig 's,^#elif _MSC_VER$$,#elif _MSC_VER \&\& defined(_M_IX86) \&\& !defined(__clang__),' $(UNPACK_DIR)/source/common/cpu.h
++endif
+ 	$(call pkg_static,"source/x265.pc.in")
+ 	$(MOVE)
+ 
+diff --git a/contrib/src/zvbi/rules.mak b/contrib/src/zvbi/rules.mak
+index 61b5232..1f1e8fb 100644
+--- a/contrib/src/zvbi/rules.mak
++++ b/contrib/src/zvbi/rules.mak
+@@ -34,6 +34,9 @@ endif
+ 	sed -i.orig 's,AC_FUNC_REALLOC,dnl AC_FUNC_REALLOC,' $(UNPACK_DIR)/configure.ac
+ 	# fix automake lookup for README
+ 	touch $(UNPACK_DIR)/README
++ifdef VLCRT
++	$(APPLY) $(SRC)/zvbi/vlcrt-zvbi-localtime_r.patch
++endif
+ 	$(MOVE)
+ 
+ DEPS_zvbi = png $(DEPS_png) iconv $(DEPS_iconv)
+diff --git a/contrib/src/zvbi/vlcrt-zvbi-localtime_r.patch b/contrib/src/zvbi/vlcrt-zvbi-localtime_r.patch
+new file mode 100644
+index 0000000..fe9b04e
+--- /dev/null
++++ b/contrib/src/zvbi/vlcrt-zvbi-localtime_r.patch
+@@ -0,0 +1,26 @@
++--- a/src/misc.h	2026-12-02 07:44:41.210693900 -0800
+++++ b/src/misc.h	2026-12-02 07:44:41.683534600 -0800
++@@ -466,6 +466,23 @@
++ #undef sprintf
++ #define sprintf use_snprintf_or_asprintf_instead
++ 
+++#ifdef _MSC_VER
+++/* vlc-rt: the msvc c runtime has localtime_s/gmtime_s (arguments swapped), no localtime_r/gmtime_r */
+++#include <time.h>
+++static __inline struct tm *
+++localtime_r			(const time_t *		t,
+++				 struct tm *		r)
+++{
+++	return localtime_s (r, t) ? NULL : r;
+++}
+++static __inline struct tm *
+++gmtime_r			(const time_t *		t,
+++				 struct tm *		r)
+++{
+++	return gmtime_s (r, t) ? NULL : r;
+++}
+++#endif
+++
++ #endif /* MISC_H */
++ 
++ /*

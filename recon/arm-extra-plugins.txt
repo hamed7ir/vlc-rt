@@ -1,0 +1,4 @@
+# arm32 only: the NEON counterparts of the official x86 MMX/SSE2 chroma and audio modules (PLAN.md 2d)
+chroma_yuv_neon	NEON YUV chroma conversions (official x86: i420_yuy2_sse2 etc.)
+yuv_rgb_neon	NEON YUV to RGB (official x86: i420_rgb_sse2)
+volume_neon	NEON audio volume
